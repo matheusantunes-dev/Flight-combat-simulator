@@ -157,6 +157,15 @@ const tiro = await p.evaluate(async (i) => { const t = __tomcat; t.S.fh = true; 
 ok.fogueteBurroDispara = tiro.foguete > 0;
 ok.canhaoAntigoAtira = tiro.balas > 20 && tiro.balas < 160;
 
+// 15) ciclo curto: "Testar agora" põe o avião no ar com a ficha atual
+await p.evaluate(() => { if (__tomcat.G.mode === 'play') location.reload(); });
+await p.waitForFunction(() => window.__tomcat && !document.querySelector('#go').disabled, null, { timeout: 120000 });
+await p.evaluate((i) => { __tomcat.custEditOpen(i); }, id);
+await p.waitForFunction(() => __tomcat.CUST.cur, null, { timeout: 30000 });
+await p.evaluate(() => document.getElementById('ofTest').click());
+await p.waitForFunction(() => __tomcat.G.mode === 'play', null, { timeout: 120000 });
+ok.testarAgora = await p.evaluate((i) => __tomcat.S.ac === i && document.getElementById('cust').classList.contains('hide'), id);
+
 ok.semErros = errs.length === 0;
 console.log(JSON.stringify(ok), JSON.stringify({ r0, lint1, pec, esc, voo, voou, arm, ld, lint2, tiro }).slice(0, 500), errs.slice(0, 3)); await b.close();
 if (Object.values(ok).every(Boolean)) console.log('OK: Oficina passou'); else { console.log('FALHOU'); process.exit(1); }

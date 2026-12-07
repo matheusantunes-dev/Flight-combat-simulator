@@ -416,7 +416,7 @@ body.touch #pause .main{order:-1;width:min(300px,100%)}body.touch #pause .keys{w
     <div id="ofGunF"></div>
     <div class="mprow"><button class="btn alt" id="ofArmApply" type="button">Aplicar armamento</button><button class="btn alt" id="ofArmReset" type="button">Voltar para a base</button></div></div>
    <div id="ofChk" class="hide"><div id="ofLint" class="sub"></div></div>
-   <div class="mprow"><button class="btn alt" id="ofExp" type="button">Exportar ficha</button><label class="sub">importar ficha <input id="ofImp" type="file" accept=".fcsplane,.json,application/json"></label></div>
+   <div class="mprow"><button class="btn" id="ofTest" type="button">Testar agora (voo livre)</button><button class="btn alt" id="ofExp" type="button">Exportar ficha</button><label class="sub">importar ficha <input id="ofImp" type="file" accept=".fcsplane,.json,application/json"></label></div>
   </div>
   <h3>Seus aviões</h3><div id="custList" class="sub"></div>
 </div></div>
@@ -2743,6 +2743,12 @@ async function custSave(r){delete ACM[r.id];if(HG.models)delete HG.models[r.id];
  $c('ofProp').onchange=()=>ofApplyOv(r=>{r.ov.prop=$c('ofProp').checked});
  $c('ofFlApply').onclick=()=>ofApplyOv(r=>{r.ov.fl=$c('ofAb').checked?[[+$c('ofFx').value||0,+$c('ofFy').value||0,+$c('ofFz').value||0]]:[]});
  $c('ofAb').onchange=()=>$c('ofFlApply').click();
+ // ciclo curto: ajusta e voa na hora. Sem isso, calibrar dez aviões é tortura
+ $c('ofTest').onclick=()=>{const r=CUST.recs[CUST.cur];if(!r)return;
+  for(const [k,v] of [['ac',r.id],['mission','fly']]){const b=document.querySelector('[data-k='+k+'] button[data-v="'+v+'"]');if(b)b.click()}
+  $c('cust').classList.add('hide');const t0=Date.now(),go=()=>{const g=document.getElementById('go');
+   if(g&&!g.disabled)return g.click();if(Date.now()-t0<25000)return setTimeout(go,200);
+   $c('cust').classList.remove('hide');msg('⚠️ O modelo não terminou de carregar.')};go()};
  $c('ofExp').onclick=()=>{const r=CUST.recs[CUST.cur];if(!r)return;const o=Object.assign({},r);delete o.buf;
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({fcsplane:1,spec:o},null,1)],{type:'application/json'}));
   a.download=(r.name||'aviao').replace(/[^\w.-]+/g,'_')+'.fcsplane';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);msg('Ficha exportada (só os ajustes; o modelo 3D não vai no arquivo).')};
