@@ -63,3 +63,5 @@ jobs:
         run: node tests/cinema.mjs
       - name: Bases em terra (pista, PAPI, pouso, rearme, teleporte)
         run: node tests/bases.mjs
+      - name: Oficina (editor de aviões: peças, ficha, verificador)
+        run: node tests/oficina.mjs

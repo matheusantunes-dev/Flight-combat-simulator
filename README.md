@@ -8,6 +8,22 @@ No Chrome do Android: menu ⋮ → **Instalar app** (ou "Adicionar à tela inici
 
 Ao mudar modelos ou bibliotecas, suba a versão em `sw.js` (`const VERSION = 'fcs-v2'`) para os jogadores receberem os arquivos novos.
 
+## Oficina: editor avançado dos aviões importados
+
+Importou um modelo e ele saiu torto? A Oficina (botão **Ajustar** na lista de "Avião por link") conserta sem adivinhação. Ela é um editor de *ficha* e de *rig* — o modelo vem pronto de fora, então o que se edita é como ele é montado e o que ele é, no mesmo espírito do Lua de avião do DCS, dos *sockets* do Unity e do painel de eixo do importador do Blender.
+
+- **Ficha com override explícito:** o que você edita vira seu e manda sobre o caça-base; o que você não tocou continua herdado. Mexer no seu avião nunca estraga o caça original.
+- **Aba Modelo:** comprimento real, **eixo de cima** (modelo de CAD costuma vir com Z para cima), girar 90°, inverter nariz, posição do olho, chama do pós-combustor (ligar/desligar e posicionar) e **motor a hélice**.
+- **Aba Peças:** a lista de peças do modelo. Passe o mouse e a peça pisca no hangar; marque cada uma como **fuselagem · vidro · trem · hélice · esconder**. É isso que resolve *hélice parada* em modelo exportado como `Object_12` (o nome não casava com nenhum regex) e malha sobrando fazendo o avião flutuar. Marcar uma hélice já liga o motor a hélice na ficha.
+- **Verificador:** cruza sinais independentes e avisa, com conserto de um clique — cabine na metade de trás ou hélice atrás do meio (**nariz invertido**), motor a hélice sem peça de hélice (**hélice parada**), avião a hélice com chama de pós-combustor (o **"foguete" saindo da fuselagem**), chama fora do corpo, comprimento improvável.
+- **Aba Voo:** a ficha técnica em duas camadas — *simples* (peso vazio, combustível, empuxo militar, extra do pós-combustor, velocidade máxima, limite de G, rolagem, fly-by-wire) e *avançado* (área da asa, envergadura, CLa, alfa de estol, cd0, k, arrasto de onda, ganho de ram). Embaixo, calculados ao vivo: **peso cheio, carga de asa, empuxo/peso e velocidade de estol** — o mesmo feedback que o SimplePlanes dá com os marcadores de centro de massa. Presets de época preenchem tudo de uma vez: caça WW2 a pistão (classe P-51), jato de Coreia (MiG-15/F-86), 3ª geração (F-4/MiG-21), 4ª (F-16/F-18) e 5ª (F-22/F-35).
+- **Aba Armas:** um seletor por estação (IR · radar · longo alcance · ar-solo · bomba) com quantidade, mais o canhão (munição, cadência, velocidade de saída, dano) com modelos reais por época. O catálogo é **filtrado pelo ano do avião**, como as restrições de carga por era do DCS e do War Thunder: num avião de 1944 só aparecem foguete HVAR, bombas AN-M64/AN-M65 e metralhadoras da época. O que já estava montado fora de época continua visível, marcado como tal, e tem o botão **modo livre** se você quiser misturar mesmo assim.
+- **Arsenal antigo novo no jogo:** foguete **HVAR 127 mm** (burro de verdade: sem trava, você aponta o avião e atira), bombas **AN-M64 (500 lb)** e **AN-M65 (1000 lb)**, e canhões **2× MG 151/20**, **6× .50 Browning M2**, **4× Hispano Mk V**, **N-37 + NR-23 (MiG-15)**, **6× .50 M3 (F-86)**, **GSh-23L**, **M61 Vulcan**, **GAU-8/A** e **GSh-30-1**.
+- **Testar agora:** botão que fecha a Oficina, espera o modelo carregar e te põe no ar em voo livre com a ficha do momento. É o ciclo curto — sem ele, calibrar dez aviões é tortura.
+- **Exportar/importar ficha** (`.fcsplane`): só os ajustes, sem o modelo 3D. Serve para compartilhar calibração e para pedir ajuda sem mandar o arquivo.
+
+O que a Oficina **não** faz: montar avião por peças (o modelo vem pronto de fora, então não há asa para arrastar), mover a **posição** dos cabides (os mísseis ainda nascem da raiz da asa, não do pilone que você escolher) e sincronizar a ficha no multiplayer — para os outros jogadores, o seu avião importado continua voando com a aparência e a ficha do caça-base.
+
 ## Água e terreno
 
 - **Água sem textura repetida:** o mar não usa mais uma imagem de ondas em mosaico (era ela que fazia aquele xadrez de moiré no horizonte). As ondas são somadas no shader — 7 tamanhos, em direções diferentes, cada uma andando na velocidade física certa (`c = √(g/k)`: onda grande corre, ondinha se arrasta), com as cristas dobradas por ruído para não virar listra de telha.
