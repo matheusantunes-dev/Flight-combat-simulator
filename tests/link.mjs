@@ -31,7 +31,7 @@ const r = await p.evaluate(async (id) => {
   const t = __tomcat, a = t.ACFT[id], base = t.ACFT.a10;
   const R = await loadAircraft(id); const h = R && makeHD(R, false); h && h.gear(true);
   const bb = h ? new THREE.Box3().setFromObject(h.g) : null;
-  return { herda: a.mil === base.mil && a.gun === base.gun && JSON.stringify(Object.keys(a.wpn)) === JSON.stringify(Object.keys(base.wpn)), escala: a.scale > 0, modelo: !!R,
+  return { herda: a.mil === base.mil && JSON.stringify(a.gun) === JSON.stringify(base.gun) && a.gun !== base.gun && JSON.stringify(Object.keys(a.wpn)) === JSON.stringify(Object.keys(base.wpn)), escala: a.scale > 0, modelo: !!R,
     comprimento: bb ? +(bb.max.z - bb.min.z).toFixed(1) : 0, chao: bb ? +(bb.min.y + a.gearH).toFixed(2) : 9 };
 }, id);
 ok.herdaFisicaEArmas = r.herda; ok.modelo3D = r.modelo; ok.tamanhoReal = Math.abs(r.comprimento - 15.5) < 1.2; ok.rodasNoChao = Math.abs(r.chao) < .5;

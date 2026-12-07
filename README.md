@@ -8,6 +8,16 @@ No Chrome do Android: menu ⋮ → **Instalar app** (ou "Adicionar à tela inici
 
 Ao mudar modelos ou bibliotecas, suba a versão em `sw.js` (`const VERSION = 'fcs-v2'`) para os jogadores receberem os arquivos novos.
 
+## Oficina: editor avançado dos aviões importados
+
+Importou um modelo e ele saiu torto? A Oficina (botão **Ajustar** na lista de "Avião por link") conserta sem adivinhação. Ela é um editor de *ficha* e de *rig* — o modelo vem pronto de fora, então o que se edita é como ele é montado e o que ele é, no mesmo espírito do Lua de avião do DCS, dos *sockets* do Unity e do painel de eixo do importador do Blender.
+
+- **Ficha com override explícito:** o que você edita vira seu e manda sobre o caça-base; o que você não tocou continua herdado. Mexer no seu avião nunca estraga o caça original.
+- **Aba Modelo:** comprimento real, **eixo de cima** (modelo de CAD costuma vir com Z para cima), girar 90°, inverter nariz, posição do olho, chama do pós-combustor (ligar/desligar e posicionar) e **motor a hélice**.
+- **Aba Peças:** a lista de peças do modelo. Passe o mouse e a peça pisca no hangar; marque cada uma como **fuselagem · vidro · trem · hélice · esconder**. É isso que resolve *hélice parada* em modelo exportado como `Object_12` (o nome não casava com nenhum regex) e malha sobrando fazendo o avião flutuar. Marcar uma hélice já liga o motor a hélice na ficha.
+- **Verificador:** cruza sinais independentes e avisa, com conserto de um clique — cabine na metade de trás ou hélice atrás do meio (**nariz invertido**), motor a hélice sem peça de hélice (**hélice parada**), avião a hélice com chama de pós-combustor (o **"foguete" saindo da fuselagem**), chama fora do corpo, comprimento improvável.
+- **Exportar/importar ficha** (`.fcsplane`): só os ajustes, sem o modelo 3D. Serve para compartilhar calibração e para pedir ajuda sem mandar o arquivo.
+
 ## Água e terreno
 
 - **Água sem textura repetida:** o mar não usa mais uma imagem de ondas em mosaico (era ela que fazia aquele xadrez de moiré no horizonte). As ondas são somadas no shader — 7 tamanhos, em direções diferentes, cada uma andando na velocidade física certa (`c = √(g/k)`: onda grande corre, ondinha se arrasta), com as cristas dobradas por ruído para não virar listra de telha.

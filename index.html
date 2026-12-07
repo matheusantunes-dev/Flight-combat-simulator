@@ -169,6 +169,20 @@ body.onfoot #tFire,body.onfoot #tLock,body.onfoot #tWpn,body.onfoot #tCm,body.on
 #tSysRow{position:absolute;top:56px;right:calc(10px + var(--sr));display:flex;flex-direction:row;flex-wrap:wrap;justify-content:flex-end;gap:8px;max-width:calc(100vw - 340px);padding:6px;border-radius:14px;background:rgba(5,9,11,.55)}
 #tSysRow .tb{min-width:74px}
 #tCineRow{position:absolute;top:104px;right:calc(10px + var(--sr));display:flex;flex-direction:row;flex-wrap:wrap;justify-content:flex-end;gap:8px;max-width:calc(100vw - 340px);padding:6px;border-radius:14px;background:rgba(5,9,11,.55)}#tCineRow .tb{min-width:82px}
+.oftabs{display:flex;gap:6px;margin:10px 0}
+.oftabs button{all:unset;cursor:pointer;padding:6px 12px;border-radius:9px;border:1px solid var(--line);font-size:14px;font-weight:600;color:var(--muted)}
+.oftabs button.on{border-color:var(--hud);color:var(--ink);background:rgba(140,255,170,.12)}
+#ofNodes{max-height:38vh;overflow:auto;margin-top:8px}
+.ofnode{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:5px 6px;border-radius:8px;border:1px solid var(--line);margin-bottom:5px;font-size:13px}
+.ofnode>b{flex:1 1 9em;min-width:9em;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ofnode button{all:unset;cursor:pointer;padding:3px 8px;border-radius:7px;border:1px solid var(--line);font-size:12px;color:var(--muted)}
+.ofnode button.on{border-color:var(--hud);color:var(--ink);background:rgba(140,255,170,.14)}
+.ofnode.hl{border-color:var(--amber)}
+.oflint{padding:7px 9px;border-radius:9px;border:1px solid var(--line);margin-bottom:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.oflint.a{border-color:var(--amber)}.oflint.e{border-color:var(--warn)}
+.oflint>span{flex:1 1 14em}
+.oflint button{all:unset;cursor:pointer;padding:4px 10px;border-radius:8px;border:1px solid var(--hud);color:var(--hud);font-size:12px;font-weight:600}
+#ofBadge{font-size:12px}
 #rot{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:rgba(5,8,10,.92);color:var(--ink);font-size:22px;text-align:center;padding:24px}
 #rot svg{width:96px;height:96px;animation:rotp 2.4s ease-in-out infinite}
 @keyframes rotp{0%,25%{transform:rotate(0)}55%,100%{transform:rotate(-90deg)}}
@@ -375,9 +389,19 @@ body.touch #pause .main{order:-1;width:min(300px,100%)}body.touch #pause .keys{w
   <div class="mprow"><label class="sub"><input type="checkbox" id="custGear"> o modelo veio sem trem de pouso (desenhar um)</label></div>
   <div class="mprow"><button class="btn" id="custGo" type="button">Baixar e colocar no hangar</button></div>
   <p class="sub" id="custMsg"></p>
-  <div id="custEdit" class="hide"><h3>Ajuste fino</h3>
-   <div class="mprow"><button class="btn alt" id="custRot" type="button">Girar 90°</button><button class="btn alt" id="custFlip" type="button">Inverter nariz</button></div>
-   <div class="mprow"><label class="sub">Olho: frente/trás (m) <input id="custEx" type="number" step=".05" style="width:5em"></label><label class="sub">altura (m) <input id="custEy" type="number" step=".05" style="width:5em"></label><button class="btn alt" id="custApply" type="button">Aplicar</button></div>
+  <div id="custEdit" class="hide"><h3>Oficina: <span id="ofName"></span></h3>
+   <div class="oftabs"><button class="on" data-of="mod" type="button">Modelo</button><button data-of="pec" type="button">Peças</button><button data-of="chk" type="button">Verificador <span id="ofBadge"></span></button></div>
+   <div id="ofMod">
+    <div class="mprow"><label class="sub">Comprimento real (m) <input id="ofLen" type="number" min="4" max="80" step=".1" style="width:5.5em"></label>
+     <label class="sub">Eixo de cima <select id="ofUp"><option value="+y">Y para cima (normal)</option><option value="+z">Z para cima (vem do Blender/CAD)</option></select></label></div>
+    <div class="mprow"><button class="btn alt" id="custRot" type="button">Girar 90°</button><button class="btn alt" id="custFlip" type="button">Inverter nariz</button><button class="btn alt" id="ofLenApply" type="button">Aplicar tamanho</button></div>
+    <div class="mprow"><label class="sub">Olho: frente/trás (m) <input id="custEx" type="number" step=".05" style="width:5em"></label><label class="sub">altura (m) <input id="custEy" type="number" step=".05" style="width:5em"></label><button class="btn alt" id="custApply" type="button">Aplicar</button></div>
+    <div class="mprow"><label class="sub"><input type="checkbox" id="ofAb"> tem pós-combustor (chama atrás)</label><label class="sub">chama: lado <input id="ofFx" type="number" step=".1" style="width:4.5em"></label><label class="sub">altura <input id="ofFy" type="number" step=".1" style="width:4.5em"></label><label class="sub">trás <input id="ofFz" type="number" step=".1" style="width:4.5em"></label><button class="btn alt" id="ofFlApply" type="button">Aplicar chama</button></div>
+    <div class="mprow"><label class="sub"><input type="checkbox" id="ofProp"> motor a hélice (gira a hélice e muda a física)</label></div>
+   </div>
+   <div id="ofPec" class="hide"><p class="sub">Passe o dedo ou o mouse para a peça piscar no hangar, e marque o que ela é. <b>Hélice</b> é o que resolve hélice parada; <b>esconder</b> apaga malha sobrando.</p><div id="ofNodes"></div></div>
+   <div id="ofChk" class="hide"><div id="ofLint" class="sub"></div></div>
+   <div class="mprow"><button class="btn alt" id="ofExp" type="button">Exportar ficha</button><label class="sub">importar ficha <input id="ofImp" type="file" accept=".fcsplane,.json,application/json"></label></div>
   </div>
   <h3>Seus aviões</h3><div id="custList" class="sub"></div>
 </div></div>
@@ -2485,7 +2509,15 @@ async function custScene(buf){const u8=new Uint8Array(buf),dec=await MESHOPT.cat
  M.setURLModifier(u=>{if(/^(blob|data):/.test(u))return u;const k=decodeURIComponent(u.replace(/^\.\//,''));return urls[base+k]||urls[k]||u});
  return new Promise((res,rej)=>mk(M).parse(new TextDecoder().decode(F[main]),'',g=>res(g.scene),rej))}
 // normaliza: nariz em +X, Y pra cima, centro lateral em 0, chão em y=0; separa trem/vidro pelos nomes
-function custNormalize(sc,o){const wrap=new THREE.Group();wrap.add(sc);wrap.updateMatrixWorld(true);let bb=new THREE.Box3().setFromObject(wrap);
+/* A Oficina trabalha com a FICHA do avião: o que você edita vira override explícito e o resto continua
+   herdado do caça-base. É o princípio do Lua de avião do DCS e dos sockets do Unity — geometria importada
+   não se adivinha, se declara. */
+function custOpt(r){return Object.assign({},r.orient||{},{nodes:r.nodes||null})}
+function ovSet(o,k,v){const p=(''+k).split('.');let t=o;for(let i=0;i<p.length-1;i++)t=t[p[i]]||(t[p[i]]={});t[p[p.length-1]]=v}
+function custNormalize(sc,o){const wrap=new THREE.Group();
+ // eixo de cima: modelo vindo de CAD/Blender costuma ter Z para cima (o "Up axis" do importador)
+ if((o.up||'+y')==='+z'){const fix=new THREE.Group();fix.rotation.x=-Math.PI/2;fix.add(sc);wrap.add(fix)}else wrap.add(sc);
+ wrap.updateMatrixWorld(true);let bb=new THREE.Box3().setFromObject(wrap);
  const sz=bb.getSize(new V3()),c0=bb.getCenter(new V3());
  // o ponto mais alto é a deriva: fica no meio da envergadura e na ponta de trás do comprimento (vale até p/ asa reta, onde envergadura > comprimento)
  let top=-1e9;const T=new V3();wrap.traverse(n=>{if(!n.isMesh)return;const p=n.geometry.attributes.position,v=new V3();for(let i=0;i<p.count;i+=3){v.fromBufferAttribute(p,i).applyMatrix4(n.matrixWorld);if(v.y>top){top=v.y;T.copy(v)}}});T.sub(c0);
@@ -2493,23 +2525,34 @@ function custNormalize(sc,o){const wrap=new THREE.Group();wrap.add(sc);wrap.upda
  wrap.rotation.y=ax==='x'?(nose>0?0:Math.PI):(nose>0?Math.PI/2:-Math.PI/2);wrap.updateMatrixWorld(true);bb=new THREE.Box3().setFromObject(wrap);const c=bb.getCenter(new V3());
  wrap.position.set(-c.x,-bb.min.y,-c.z);const root=new THREE.Group();root.add(wrap);root.updateMatrixWorld(true);
  const G={};const grp=k=>G[k]||(G[k]=Object.assign(new THREE.Group(),{name:'cx-'+k}));const meshes=[];wrap.traverse(n=>{if(n.isMesh)meshes.push(n)});
- for(const n of meshes){let nm='';for(let q=n;q&&q!==wrap;q=q.parent)nm+=' '+(q.name||'');const mt=[].concat(n.material).map(m=>m&&m.name||'').join(' ');
-  const k=/prop(eller)?_|propel|h[eé]lice|spinner/i.test(nm)?'prop':/gear|wheel|tire|tyre|roda|landing/i.test(nm+' '+mt)?'landingOn':/glass|canopy|window|vidro|windscreen/i.test(nm+' '+mt)&&[].concat(n.material).every(m=>m&&m.transparent)?'canopy':'airframe';
-  const g=grp(k);if(!g.parent)root.add(g);g.attach(n)}
- root.updateMatrixWorld(true);const len=bb.max.x-bb.min.x;return {root,len,box:new THREE.Box3().setFromObject(root)}}
+ const M=o.nodes||null,list=[];meshes.forEach((n,i)=>{n.userData.oi=i});
+ for(const n of meshes){const i=n.userData.oi;let nm='';for(let q=n;q&&q!==wrap;q=q.parent)nm+=' '+(q.name||'');const mt=[].concat(n.material).map(m=>m&&m.name||'').join(' ');
+  // marcação à mão manda; o regex de nome continua, mas só como palpite inicial
+  let k=M&&M.prop&&M.prop.indexOf(i)>=0?'prop':M&&M.gear&&M.gear.indexOf(i)>=0?'landingOn':M&&M.canopy&&M.canopy.indexOf(i)>=0?'canopy':M&&M.hidden&&M.hidden.indexOf(i)>=0?'hidden':M&&M.airframe&&M.airframe.indexOf(i)>=0?'airframe':null;
+  if(!k)k=/prop(eller)?_|propel|h[eé]lice|spinner/i.test(nm)?'prop':/gear|wheel|tire|tyre|roda|landing/i.test(nm+' '+mt)?'landingOn':/glass|canopy|window|vidro|windscreen/i.test(nm+' '+mt)&&[].concat(n.material).every(m=>m&&m.transparent)?'canopy':'airframe';
+  const pos=n.geometry&&n.geometry.attributes.position;
+  list.push({i,n:(n.name||'peça '+i).slice(0,40),t:pos?Math.round(pos.count/3):0,g:k});
+  const g=grp(k);if(!g.parent)root.add(g);g.attach(n);if(k==='hidden')n.visible=false}
+ root.updateMatrixWorld(true);const len=bb.max.x-bb.min.x;
+ // medidas para o verificador: onde estão cabine, hélice e trem ao longo do avião
+ const ctr=k=>{if(!G[k])return null;const b=new THREE.Box3().setFromObject(G[k]);return b.isEmpty()?null:+b.getCenter(new V3()).x.toFixed(3)};
+ return {root,len,list,diag:{cx:ctr('canopy'),px:ctr('prop'),gx:ctr('landingOn')},box:new THREE.Box3().setFromObject(root)}}
 // palpite do olho: ~30% do comprimento a partir do nariz, logo abaixo do topo do canopy naquela fatia
 function custGuess(root,scale,len){const bb=new THREE.Box3().setFromObject(root),nx=bb.max.x*scale,L=len*scale,ex=nx-.3*L;let top=-1e9;
  root.traverse(n=>{if(!n.isMesh)return;const p=n.geometry.attributes.position,v=new V3();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(n.matrixWorld).multiplyScalar(scale);if(Math.abs(v.x-ex)<.6&&Math.abs(v.z)<.35&&v.y>top)top=v.y}});
  if(top<-1e8)top=bb.max.y*scale*.45;return {eye:[+ex.toFixed(2),+(top-.4).toFixed(2)],tail:bb.min.x*scale,h:bb.max.y*scale}}
 function custRegister(r){const b=ACFT[r.base]||ACFT.f16,id=r.id;
  ACFT[id]=Object.assign({},b,{name:r.name,custom:true,base:r.base,file:null,scale:r.scale,eye:r.eye,gearH:r.gearH,fl:r.fl,pgear:r.pgear||null,gcut:null,sweep:false,soon:false,enemyOnly:false,rio:false,credit:r.credit,wpn:Object.fromEntries(Object.entries(b.wpn||{}).map(([k,w])=>[k,w&&Object.assign({},w)]))});
+  ACFT[id].gun=Object.assign({},b.gun);ACFT[id].fl=(r.fl||[]).map(p=>p.slice());
+ for(const k in (r.ov||{}))ovSet(ACFT[id],k,r.ov[k]);// o que você editou na Oficina manda sobre a base
  if(SEATS[r.base])SEATS[id]=SEATS[r.base];ALLY_CS[id]=ALLY_CS[r.base]||'Convidado';
  let btn=document.querySelector('[data-k=ac] button[data-v="'+id+'"]');if(!btn){btn=document.createElement('button');btn.dataset.v=id;document.querySelector('[data-k=ac]').appendChild(btn)}
  btn.innerHTML='<b>'+escH(r.name)+'</b><span>Por link · base '+escH(b.name.split(' ').slice(0,2).join(' '))+'</span>'}
 function custLoad(id){const r=CUST.recs[id];if(!r)return Promise.resolve(null);loading++;
- return (r.buf?Promise.resolve(r):custTx('readonly',st=>st.get(id)).then(x=>{if(!x)throw new Error('modelo sumiu do armazenamento');r.buf=x.buf;return r})).then(r=>custScene(r.buf)).then(sc=>{const N=custNormalize(sc,r.orient||{});return prepHD(N.root,id)}).catch(e=>{console.error('avião por link',e);return null}).finally(()=>loading--)}
+ return (r.buf?Promise.resolve(r):custTx('readonly',st=>st.get(id)).then(x=>{if(!x)throw new Error('modelo sumiu do armazenamento');r.buf=x.buf;return r})).then(r=>custScene(r.buf)).then(sc=>{const N=custNormalize(sc,custOpt(r));return prepHD(N.root,id)}).catch(e=>{console.error('avião por link',e);return null}).finally(()=>loading--)}
 async function custBuild(r){// mede e preenche escala, olho, trem e chama
- const sc=await custScene(r.buf),N=custNormalize(sc,r.orient||{}),scale=r.len/Math.max(.01,N.len),gs=custGuess(N.root,scale,N.len),b=ACFT[r.base];
+ const sc=await custScene(r.buf),N=custNormalize(sc,custOpt(r)),scale=r.len/Math.max(.01,N.len),gs=custGuess(N.root,scale,N.len),b=ACFT[r.base];
+ r.nodeList=N.list;r.diag=Object.assign({},N.diag,{L:+N.len.toFixed(3),h:+gs.h.toFixed(2),tail:+gs.tail.toFixed(2)});r.ov=r.ov||{};r.nodes=r.nodes||{prop:[],canopy:[],gear:[],hidden:[],airframe:[]};r.specV=1;
  r.scale=+scale.toPrecision(5);if(!r.eyeSet)r.eye=gs.eye;const lift=r.drawGear?1.35:0;r.pgear=r.drawGear?{gy:-lift,w:[[r.eye[0]-.05*r.len,0,.1,.3,.18],[r.eye[0]-.32*r.len,-1.3,.15,.4,.24],[r.eye[0]-.32*r.len,1.3,.15,.4,.24]]}:null;
  r.gearH=+(r.eye[1]+lift).toFixed(2);r.fl=b&&b.prop?[]:[[0,+(gs.h*.35-r.eye[1]).toFixed(2),+(r.eye[0]-gs.tail+.3).toFixed(2)]];return r}
 const custMeta=()=>{try{return JSON.parse(localStorage.getItem('fcs-cust')||'[]')}catch(e){return[]}};
@@ -2520,6 +2563,7 @@ function custListUI(){const L=document.getElementById('custList');if(!L)return;c
  for(const id of ids){const r=CUST.recs[id],d=document.createElement('div');d.textContent=r.name+' · '+r.credit;const e=document.createElement('button');e.className='btn alt';e.textContent='Ajustar';e.onclick=()=>custEditOpen(id);
   const x=document.createElement('button');x.className='btn alt';x.textContent='Apagar';x.onclick=async()=>{await custTx('readwrite',st=>st.delete(id)).catch(()=>{});delete CUST.recs[id];custMetaSave();delete ACFT[id];delete ACM[id];const b=document.querySelector('[data-k=ac] button[data-v="'+id+'"]');if(b)b.remove();if(S.ac===id){S.ac='f14';saveCfg()}custListUI();syncMenu()};d.append(e,x);L.appendChild(d)}}
 function custEditOpen(id){CUST.cur=id;const r=CUST.recs[id];document.getElementById('custEdit').classList.remove('hide');document.getElementById('custEx').value=r.eye[0];document.getElementById('custEy').value=r.eye[1];
+ if(CUST.sync)CUST.sync();
  const b=document.querySelector('[data-k=ac] button[data-v="'+id+'"]');if(b)b.click();if(typeof hgShow==='function')hgShow(id)}
 async function custSave(r){delete ACM[r.id];if(HG.models)delete HG.models[r.id];if(HG.prom)delete HG.prom[r.id];CUST.recs[r.id]=r;custRegister(r);await custTx('readwrite',st=>st.put(r));custMetaSave();custListUI();if(typeof hangarUI==='function')hangarUI()}
 (function custUI(){const $c=i=>document.getElementById(i),msg=t=>{$c('custMsg').textContent=t};if(!$c('cust'))return;
@@ -2534,6 +2578,61 @@ async function custSave(r){delete ACM[r.id];if(HG.models)delete HG.models[r.id];
  $c('custRot').onclick=()=>rebuild(r=>{r.orient=Object.assign({},r.orient,{ax:(r.orient.ax||'x')==='x'?'z':'x',nose:r.orient.nose||1});r.eyeSet=false});
  $c('custFlip').onclick=()=>rebuild(r=>{r.orient=Object.assign({},r.orient,{nose:-(r.orient.nose||1)});r.eyeSet=false});
  $c('custApply').onclick=()=>rebuild(r=>{r.eye=[+$c('custEx').value,+$c('custEy').value];r.eyeSet=true});
+ /* ================= Oficina: abas, peças, chama, verificador e ficha =================
+    Peças por lista (e não por regex de nome) é o que conserta hélice parada em modelo exportado como
+    "Object_12"; o verificador cruza sinais independentes (cabine, hélice, chama) para apontar nariz
+    invertido, como um lint. */
+ const HLM=new THREE.MeshBasicMaterial({color:0xffb547}),TAGS=[['airframe','fuselagem'],['canopy','vidro'],['gear','trem'],['prop','hélice'],['hidden','esconder']];
+ const ofTab=k=>{for(const b of document.querySelectorAll('.oftabs [data-of]'))b.classList.toggle('on',b.dataset.of===k);
+  for(const [id,kk] of [['ofMod','mod'],['ofPec','pec'],['ofChk','chk']])$c(id).classList.toggle('hide',kk!==k)};
+ for(const b of document.querySelectorAll('.oftabs [data-of]'))b.onclick=()=>ofTab(b.dataset.of);
+ const ofHL=(i,on)=>{const m=HG&&HG.cur;if(!m)return;m.traverse(n=>{if(!n.isMesh||n.userData.oi!==i)return;
+   if(on){if(!n.userData.om)n.userData.om=n.material;n.material=HLM}else if(n.userData.om){n.material=n.userData.om;delete n.userData.om}})};
+ const ofTagOf=(r,nd)=>{const N=r.nodes||{};for(const k of ['prop','canopy','gear','hidden','airframe'])if((N[k]||[]).indexOf(nd.i)>=0)return k;return nd.g==='landingOn'?'gear':nd.g};
+ const ofSetTag=(r,i,k)=>rebuild(x=>{const N=x.nodes||(x.nodes={prop:[],canopy:[],gear:[],hidden:[],airframe:[]});
+   for(const q in N)N[q]=(N[q]||[]).filter(v=>v!==i);(N[k]||(N[k]=[])).push(i);
+   if(k==='prop'){x.ov=x.ov||{};x.ov.prop=true}});// marcar hélice já liga o motor a hélice na ficha
+ function ofNodes(){const r=CUST.recs[CUST.cur],box=$c('ofNodes');if(!box)return;box.textContent='';
+  const L=(r&&r.nodeList)||[];if(!L.length){box.textContent='Abra este avião uma vez no hangar para a Oficina ler as peças.';return}
+  for(const nd of L){const d=document.createElement('div');d.className='ofnode';const b=document.createElement('b');b.textContent=nd.n+' · '+nd.t+' tri';d.appendChild(b);
+   const cur=ofTagOf(r,nd);
+   for(const [k,lab] of TAGS){const t=document.createElement('button');t.textContent=lab;t.dataset.tag=k;if(cur===k)t.className='on';t.onclick=()=>ofSetTag(r,nd.i,k);d.appendChild(t)}
+   d.dataset.oi=nd.i;d.onpointerenter=()=>{d.classList.add('hl');ofHL(nd.i,true)};d.onpointerleave=()=>{d.classList.remove('hl');ofHL(nd.i,false)};
+   box.appendChild(d)}}
+ const ofApplyOv=async fn=>{const r=CUST.recs[CUST.cur];if(!r)return;r.ov=r.ov||{};fn(r);await custSave(r);msg('Ficha atualizada.');ofSync();if(typeof hgShow==='function')hgShow(r.id)};
+ function ofLint(){const r=CUST.recs[CUST.cur];if(!r)return[];const A=ACFT[r.id]||{},d=r.diag||{},N=r.nodes||{},out=[],np=(N.prop||[]).length,fl=A.fl||[],f0=fl[0];
+  if(d.cx!=null&&d.cx<-(d.L||0)*.05)out.push({s:'a',k:'nariz',t:'A cabine está na metade de trás do modelo: o nariz provavelmente está invertido.',f:'Inverter nariz',fn:()=>$c('custFlip').click()});
+  if(d.px!=null&&d.px<0)out.push({s:'a',k:'nariz',t:'A hélice está atrás do meio do avião — ou é de empurrar, ou o nariz está invertido.',f:'Inverter nariz',fn:()=>$c('custFlip').click()});
+  if(A.prop&&!np)out.push({s:'a',k:'helice',t:'A ficha diz motor a hélice, mas nenhuma peça está marcada como hélice: ela fica parada.',f:'Abrir Peças',fn:()=>ofTab('pec')});
+  if(!A.prop&&np)out.push({s:'a',k:'helice',t:'Você marcou uma hélice, mas a ficha diz motor a jato.',f:'Virar a hélice',fn:()=>ofApplyOv(x=>{x.ov.prop=true})});
+  if(A.prop&&fl.length)out.push({s:'e',k:'chama',t:'Avião a hélice com chama de pós-combustor: é esse o "foguete" saindo da fuselagem.',f:'Tirar a chama',fn:()=>ofApplyOv(x=>{x.ov.fl=[]})});
+  if(f0&&(f0[2]<0||f0[2]>(r.len||10)*1.25))out.push({s:'a',k:'chama',t:'A chama está fora do corpo ('+(+f0[2]).toFixed(1)+' m atrás do olho, num avião de '+r.len+' m).',f:'Recolocar atrás',
+   fn:()=>ofApplyOv(x=>{x.ov.fl=[[0,+((d.h||2)*.35-(x.eye[1]||1)).toFixed(2),+((x.eye[0]||0)-(d.tail||0)+.3).toFixed(2)]]})});
+  if(r.len<5||r.len>80)out.push({s:'a',k:'escala',t:'Comprimento de '+r.len+' m: confira. Caça de verdade tem de 9 a 23 m.'});
+  if(!(r.nodeList||[]).length)out.push({s:'i',k:'pecas',t:'Abra o avião no hangar uma vez para a Oficina ler as peças.'});
+  const box=$c('ofLint');if(box){box.textContent=out.length?'':'Nada esquisito encontrado. 👍';
+   for(const o of out){const d2=document.createElement('div');d2.className='oflint '+o.s;const sp=document.createElement('span');sp.textContent=(o.s==='e'?'⛔ ':o.s==='a'?'⚠️ ':'ℹ️ ')+o.t;d2.appendChild(sp);
+    if(o.f){const b=document.createElement('button');b.textContent=o.f;b.onclick=o.fn;d2.appendChild(b)}box.appendChild(d2)}}
+  const bad=out.filter(o=>o.s!=='i').length,bg=$c('ofBadge');if(bg)bg.textContent=bad?'· '+bad:'';
+  return out}
+ function ofSync(){const r=CUST.recs[CUST.cur];if(!r||!$c('ofName'))return;const A=ACFT[r.id]||{},fl=(A.fl||[])[0];
+  $c('ofName').textContent=r.name;$c('ofLen').value=r.len;$c('ofUp').value=(r.orient&&r.orient.up)||'+y';
+  $c('ofProp').checked=!!A.prop;$c('ofAb').checked=!!(A.fl||[]).length;
+  $c('ofFx').value=fl?fl[0]:0;$c('ofFy').value=fl?fl[1]:0;$c('ofFz').value=fl?fl[2]:0;
+  ofNodes();ofLint()}
+ CUST.sync=ofSync;CUST.lint=ofLint;CUST.tab=ofTab;
+ $c('ofLenApply').onclick=()=>rebuild(r=>{r.len=clamp(+$c('ofLen').value||r.len,4,80)});
+ $c('ofUp').onchange=()=>rebuild(r=>{r.orient=Object.assign({},r.orient,{up:$c('ofUp').value});r.eyeSet=false});
+ $c('ofProp').onchange=()=>ofApplyOv(r=>{r.ov.prop=$c('ofProp').checked});
+ $c('ofFlApply').onclick=()=>ofApplyOv(r=>{r.ov.fl=$c('ofAb').checked?[[+$c('ofFx').value||0,+$c('ofFy').value||0,+$c('ofFz').value||0]]:[]});
+ $c('ofAb').onchange=()=>$c('ofFlApply').click();
+ $c('ofExp').onclick=()=>{const r=CUST.recs[CUST.cur];if(!r)return;const o=Object.assign({},r);delete o.buf;
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({fcsplane:1,spec:o},null,1)],{type:'application/json'}));
+  a.download=(r.name||'aviao').replace(/[^\w.-]+/g,'_')+'.fcsplane';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);msg('Ficha exportada (só os ajustes; o modelo 3D não vai no arquivo).')};
+ $c('ofImp').onchange=async e=>{const f=e.target.files[0],r=CUST.recs[CUST.cur];if(!f||!r)return;
+  try{const j=JSON.parse(await f.text()),sp=j.spec||j;if(!sp||typeof sp!=='object')throw new Error('esse arquivo não é uma ficha');
+   for(const k of ['len','orient','nodes','ov','eye','eyeSet','gearH','fl','pgear'])if(sp[k]!==undefined)r[k]=sp[k];
+   await rebuild(()=>{});msg('Ficha importada para "'+r.name+'".')}catch(err){msg('⚠️ '+(err.message||err))}finally{e.target.value=''}};
  custBoot()})();
 // Câmera do cockpit ajustável em qualquer avião (como o "mover a cabeça" do DCS / câmera customizada do MSFS):
 // só move a cabeça do piloto (o modelo de fora, a física e o trem não mudam). Passo de 2,5 cm; salvo por avião.
@@ -3202,7 +3301,7 @@ async function teleport(name,lat,lon){if(G.mode!=='play')return false;say('Telep
 (function tpUI(){const box=document.getElementById('tpList');if(!box)return;
  for(const [n,la,lo] of TPLACES){const b=document.createElement('button');b.className='btn alt';b.textContent=n;
   b.onclick=()=>{setPause(false);teleport(n,la,lo)};box.appendChild(b)}})();
-window.__tomcat={get GEAR_H(){return GEAR_H},TOUCH,updTouch,pbGround,worldSet,BASES,rwyAt,rwyUV,nearBase,baseTick,papiTick,touchRwy,teleport,TPLACES,papi:()=>BASES.map(b=>(b.papi||[]).map(m=>m.material.color.getHex())),FBY,MCAM,RPL,VOX,fbySet,mcamSet,rplStart,rplStop,rplRec,dopUpd,vaporTick,voxTick,dop:()=>DOP,dvol:()=>DVOL,vapor:()=>vapor,boom:()=>boomT,simc(sec){for(let t=0;t<sec;t+=1/60){update(1/60);rplRec(1/60);updCamera(1/60);if(!RPL.on)syncModel(1/60);vaporTick(1/60);dopUpd();voxTick([],1/60)}},K,cockCam,VR,cmChance,updMissiles,ATM,AST,CLOUDS,cloudDepth,fog:()=>scene.fog.density,starOp:()=>starMat.opacity,smkN:()=>{let n=0;for(let i=0;i<SMK.max;i++)if(SMK.life[i]>0)n++;return n},hideCock:v=>{cockScene.visible=!v},skyG:(v,r)=>{SKYG=v;if(r)RAYL=r;applyTOD()},applyTOD2:()=>applyTOD(),wxApply2:()=>wxApply(),atm:()=>({el:+ATM.el.toFixed(1),cover:ATM.cover,rain:ATM.rain,wind:ATM.wind.toArray().map(v=>+v.toFixed(1)),spd:+P.spd.toFixed(1),gs:+(P.gs||0).toFixed(1),inCloud:+ATM.inCloud.toFixed(2)}),sndRender,engSynth,engProfile,SNDC,SPV,ENGV,ML,netAc,propOf:()=>me.hd&&me.hd.prop,CAMO,camOffMove,custScene,custNormalize,cam:()=>({yaw:lookYaw,pitch:lookPitch,view}),ccip,MDEF,ACFT,NEWAC,updBandit,HG,PB,EJ,eject,pbAction,placeCat,placeAir,gPhys,gTol,lockCycle,fireMissile,groundLeft,WR,CAMPAIGN,radar,RS,XR,RADIO,endGame,NET,WORLD,realH,JOY,VR,vrSet,worldGo,joyUI,mpJoin,mpHostStart,damage,AL,MS,DEB,SMK,FIR,ENEMY,explosion,wingCmd,spawnMissile,camera,P,G,S,T,MS,K,IN,startGame,setQ,spawnBandit,selectAircraft,get A(){return A},look(y,p){lookYaw=headYaw=y;lookPitch=headPitch=p;dragging=true},sim(sec,fn){for(let t=0;t<sec;t+=1/60){if(fn)fn(t);update(1/60)}}};
+window.__tomcat={get GEAR_H(){return GEAR_H},TOUCH,updTouch,pbGround,worldSet,CUST,ACFT,custBuild,custSave,custNormalize,custRegister,custEditOpen,custOpt,BASES,rwyAt,rwyUV,nearBase,baseTick,papiTick,touchRwy,teleport,TPLACES,papi:()=>BASES.map(b=>(b.papi||[]).map(m=>m.material.color.getHex())),FBY,MCAM,RPL,VOX,fbySet,mcamSet,rplStart,rplStop,rplRec,dopUpd,vaporTick,voxTick,dop:()=>DOP,dvol:()=>DVOL,vapor:()=>vapor,boom:()=>boomT,simc(sec){for(let t=0;t<sec;t+=1/60){update(1/60);rplRec(1/60);updCamera(1/60);if(!RPL.on)syncModel(1/60);vaporTick(1/60);dopUpd();voxTick([],1/60)}},K,cockCam,VR,cmChance,updMissiles,ATM,AST,CLOUDS,cloudDepth,fog:()=>scene.fog.density,starOp:()=>starMat.opacity,smkN:()=>{let n=0;for(let i=0;i<SMK.max;i++)if(SMK.life[i]>0)n++;return n},hideCock:v=>{cockScene.visible=!v},skyG:(v,r)=>{SKYG=v;if(r)RAYL=r;applyTOD()},applyTOD2:()=>applyTOD(),wxApply2:()=>wxApply(),atm:()=>({el:+ATM.el.toFixed(1),cover:ATM.cover,rain:ATM.rain,wind:ATM.wind.toArray().map(v=>+v.toFixed(1)),spd:+P.spd.toFixed(1),gs:+(P.gs||0).toFixed(1),inCloud:+ATM.inCloud.toFixed(2)}),sndRender,engSynth,engProfile,SNDC,SPV,ENGV,ML,netAc,propOf:()=>me.hd&&me.hd.prop,CAMO,camOffMove,custScene,custNormalize,cam:()=>({yaw:lookYaw,pitch:lookPitch,view}),ccip,MDEF,ACFT,NEWAC,updBandit,HG,PB,EJ,eject,pbAction,placeCat,placeAir,gPhys,gTol,lockCycle,fireMissile,groundLeft,WR,CAMPAIGN,radar,RS,XR,RADIO,endGame,NET,WORLD,realH,JOY,VR,vrSet,worldGo,joyUI,mpJoin,mpHostStart,damage,AL,MS,DEB,SMK,FIR,ENEMY,explosion,wingCmd,spawnMissile,camera,P,G,S,T,MS,K,IN,startGame,setQ,spawnBandit,selectAircraft,get A(){return A},look(y,p){lookYaw=headYaw=y;lookPitch=headPitch=p;dragging=true},sim(sec,fn){for(let t=0;t<sec;t+=1/60){if(fn)fn(t);update(1/60)}}};
 requestAnimationFrame(frame);
 }
 </script>
