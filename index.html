@@ -390,7 +390,7 @@ body.touch #pause .main{order:-1;width:min(300px,100%)}body.touch #pause .keys{w
   <div class="mprow"><button class="btn" id="custGo" type="button">Baixar e colocar no hangar</button></div>
   <p class="sub" id="custMsg"></p>
   <div id="custEdit" class="hide"><h3>Oficina: <span id="ofName"></span></h3>
-   <div class="oftabs"><button class="on" data-of="mod" type="button">Modelo</button><button data-of="pec" type="button">Peças</button><button data-of="voo" type="button">Voo</button><button data-of="chk" type="button">Verificador <span id="ofBadge"></span></button></div>
+   <div class="oftabs"><button class="on" data-of="mod" type="button">Modelo</button><button data-of="pec" type="button">Peças</button><button data-of="voo" type="button">Voo</button><button data-of="arm" type="button">Armas</button><button data-of="chk" type="button">Verificador <span id="ofBadge"></span></button></div>
    <div id="ofMod">
     <div class="mprow"><label class="sub">Comprimento real (m) <input id="ofLen" type="number" min="4" max="80" step=".1" style="width:5.5em"></label>
      <label class="sub">Eixo de cima <select id="ofUp"><option value="+y">Y para cima (normal)</option><option value="+z">Z para cima (vem do Blender/CAD)</option></select></label></div>
@@ -407,6 +407,14 @@ body.touch #pause .main{order:-1;width:min(300px,100%)}body.touch #pause .keys{w
     <details><summary class="sub">Avançado (aerodinâmica)</summary><div id="ofFmA"></div></details>
     <div class="mprow"><button class="btn alt" id="ofFmApply" type="button">Aplicar ficha de voo</button><button class="btn alt" id="ofFmReset" type="button">Voltar para a base</button></div>
     <p class="sub" id="ofDeriv"></p></div>
+   <div id="ofArm" class="hide">
+    <div class="mprow"><label class="sub">Ano do avião <input id="ofEra" type="number" min="1935" max="2035" step="1" style="width:5.5em"></label>
+     <label class="sub"><input type="checkbox" id="ofFree"> modo livre (ignorar a época)</label></div>
+    <div id="ofSlots"></div>
+    <div class="lbl">Canhão</div>
+    <div class="mprow"><label class="sub">Modelo <select id="ofGunP"></select></label><button class="btn alt" id="ofGunGo" type="button">Usar este</button></div>
+    <div id="ofGunF"></div>
+    <div class="mprow"><button class="btn alt" id="ofArmApply" type="button">Aplicar armamento</button><button class="btn alt" id="ofArmReset" type="button">Voltar para a base</button></div></div>
    <div id="ofChk" class="hide"><div id="ofLint" class="sub"></div></div>
    <div class="mprow"><button class="btn alt" id="ofExp" type="button">Exportar ficha</button><label class="sub">importar ficha <input id="ofImp" type="file" accept=".fcsplane,.json,application/json"></label></div>
   </div>
@@ -1282,6 +1290,37 @@ Object.assign(MDEF,{
  aasm:{bomb:1,ag:1,guide:'gps',kg:340,blast:26,dmg:3,cda:.04,turn:16,glide:6,burn:8,acc:45,voice:'Bombs away',min:0,max:50000}});
 Object.assign(MSZ,{r74:[2.9,.085],r77:[3.6,.1],r37:[4.2,.19],mica_ir:[3.1,.08],mica_em:[3.1,.08],meteor:[3.65,.09],iris_t:[2.9,.064],r60:[2.1,.06],aim120d:[3.65,.09],
  kh25:[3.7,.14],kh29:[3.9,.2],kh59:[5.7,.19],kh38:[4.2,.16],exocet:[4.7,.17],mk82:[2.2,.14],fab500:[2.4,.2],gbu12:[3.3,.14],gbu27:[4.2,.19],kab250:[2.4,.16],kab500:[3,.2],gbu39:[1.8,.1],gbu32:[3,.18],aasm:[3.1,.16]});
+/* Arsenal antigo: sem ele, filtrar armamento por época só deixaria o avião de 1944 desarmado.
+   Dados reais: HVAR 127 mm (5 pol, 1944, foguete BURRO — turn 0, você aponta o avião e atira),
+   AN-M64 de 500 lb e AN-M65 de 1000 lb (bombas de queda livre da USAAF). */
+Object.assign(MDEF,{hvar:{burn:1.2,acc:300,dv:0,turn:0,life:12,ag:1,dumb:1,prox:7,blast:14,dmg:1.6,voice:'Rockets',min:0,max:3200},
+ anm64:{bomb:1,ag:1,kg:227,blast:26,dmg:2.8,cda:.035,voice:'Bombs away',min:0,max:9000},
+ anm65:{bomb:1,ag:1,kg:454,blast:36,dmg:4.2,cda:.04,voice:'Bombs away',min:0,max:9000}});
+/* Catálogo com ANO de entrada em serviço: é o que o filtro por época usa, como as restrições de
+   carga por era do DCS e do War Thunder. slot: aim9 = IR, aim7 = radar, aim54 = longo alcance,
+   agm = ar-solo, bomb = bomba. */
+const WCAT=[{m:'aim9',s:'aim9',e:1956,kg:70,n:'AIM-9B Sidewinder',sh:'9B'},{m:'aim9',s:'aim9',e:1977,kg:86,n:'AIM-9L/M Sidewinder',sh:'SW'},
+ {m:'aim9x',s:'aim9',e:2003,kg:85,n:'AIM-9X Sidewinder',sh:'9X'},{m:'magic',s:'aim9',e:1986,kg:89,n:'Magic II',sh:'MAG'},
+ {m:'r73',s:'aim9',e:1984,kg:105,n:'R-73 Archer',sh:'R73'},{m:'maa1',s:'aim9',e:1998,kg:89,n:'MAA-1 Piranha',sh:'P1'},
+ {m:'aim7',s:'aim7',e:1958,kg:200,n:'AIM-7C Sparrow',sh:'7C'},{m:'aim7',s:'aim7',e:1976,kg:231,n:'AIM-7F/M Sparrow',sh:'SP'},
+ {m:'r27',s:'aim7',e:1985,kg:253,n:'R-27R Alamo',sh:'R27'},{m:'s530',s:'aim7',e:1988,kg:270,n:'Super 530D',sh:'530'},
+ {m:'aim54',s:'aim54',e:1974,kg:453,n:'AIM-54C Phoenix',sh:'PH'},{m:'aim120',s:'aim54',e:1991,kg:161,n:'AIM-120C AMRAAM',sh:'AM'},
+ {m:'hvar',s:'agm',e:1944,kg:64,n:'Foguete HVAR 127 mm',sh:'HVAR'},{m:'agm',s:'agm',e:1972,kg:210,n:'AGM-65B Maverick',sh:'AGM'},
+ {m:'agm65e',s:'agm',e:1985,kg:293,n:'AGM-65E Maverick',sh:'65E'},
+ {m:'anm64',s:'bomb',e:1942,kg:227,n:'Bomba AN-M64 de 500 lb',sh:'M64'},{m:'anm65',s:'bomb',e:1942,kg:454,n:'Bomba AN-M65 de 1000 lb',sh:'M65'},
+ {m:'mk82',s:'bomb',e:1955,kg:227,n:'Mk 82 (burra)',sh:'MK82'},{m:'fab500',s:'bomb',e:1960,kg:500,n:'FAB-500 (burra)',sh:'FAB'},
+ {m:'mk84',s:'bomb',e:1960,kg:894,n:'Mk 84 (burra)',sh:'MK84'},{m:'gbu12',s:'bomb',e:1976,kg:227,n:'GBU-12 Paveway II (laser)',sh:'GBU12'}];
+const WSLOT=[['aim9','Míssil IR'],['aim7','Míssil radar'],['aim54','Longo alcance'],['agm','Ar-solo'],['bomb','Bomba']];
+// canhões reais por época (munição total, tiros por segundo, velocidade de saída m/s, dano por tiro)
+const GUNP=[{e:1941,n:'2× MG 151/20 + 2× MG 17',v:{n:500,rate:22,v:805,dmg:.11,name:'MG 151/20 20 mm'}},
+ {e:1942,n:'6× .50 Browning M2',v:{n:1800,rate:80,v:887,dmg:.05,name:'6× .50 Browning M2'}},
+ {e:1944,n:'4× Hispano Mk V 20 mm',v:{n:600,rate:40,v:840,dmg:.1,name:'4× Hispano Mk V 20 mm'}},
+ {e:1949,n:'37 mm + 2× 23 mm (MiG-15)',v:{n:240,rate:18,v:690,dmg:.3,name:'N-37 37 mm + NR-23'}},
+ {e:1949,n:'6× .50 M3 (F-86)',v:{n:1800,rate:120,v:870,dmg:.05,name:'6× .50 Browning M3'}},
+ {e:1959,n:'GSh-23L 23 mm',v:{n:260,rate:55,v:715,dmg:.14,name:'GSh-23L 23 mm'}},
+ {e:1962,n:'M61 Vulcan 20 mm',v:{n:675,rate:100,v:1030,dmg:.075,name:'M61A1 Vulcan 20 mm'}},
+ {e:1977,n:'GAU-8/A 30 mm (A-10)',v:{n:1174,rate:65,v:1010,dmg:.3,name:'GAU-8/A Avenger 30 mm'}},
+ {e:1985,n:'GSh-30-1 30 mm',v:{n:150,rate:25,v:860,dmg:.3,name:'GSh-30-1 30 mm'}}];
 const WP=(m,n,kg,name,sh)=>({m,n,kg,name,sh});
 const LOAD={// [IR, radar, longo, ar-solo, bomba]
  f14:[WP('aim9',2,86,'AIM-9M Sidewinder','SW'),WP('aim7',2,231,'AIM-7M Sparrow','SP'),WP('aim54',2,453,'AIM-54C Phoenix','PH'),null,WP('gbu12',2,227,'GBU-12 Paveway II (LANTIRN)','GBU12')],
@@ -1378,11 +1417,11 @@ function fireMissile(){
  if(P.state!=='fly')return;const slot=SLOT[P.wpn],w=A.wpn[slot];if(!w){say(A.name+' não leva armamento nessa estação ('+P.wpn+').','a');return}
  const st=P.stores[slot].find(s=>s.loaded),d=MDEF[w.m];
  if(!st){say('RIO: Acabaram os '+w.name+'!','a');return}
- const tgt=d.ir?P.seek:P.lock;
+ let tgt=d.ir?P.seek:P.lock;if(d.dumb)tgt=null;// foguete burro não trava: aponta o avião e atira
  if(d.bomb){if(tgt&&tgt.kind!=='ground'){say('RIO: Bomba é para alvo no solo ou no mar.','a');return}if(d.guide&&!tgt){say('RIO: '+w.name+' é guiada'+(d.guide==='laser'?' a laser: trave o alvo (T) e mantenha a trava até o impacto.':' por GPS: trave o alvo (T) para gravar a coordenada.'),'a');return}
   if(!S.inf){st.loaded=false;if(st.mesh)st.mesh.visible=false}dropBomb(w,st,tgt);say((d.guide?'Bomba guiada solta: ':'Bomba solta: ')+w.name+(d.guide==='laser'?'. Mantenha a trava no alvo!':d.guide==='gps'?'. Coordenada gravada, pode sair.':''),'',d.voice);blip(180,.1,.2);return}
  if(d.ship&&tgt&&!tgt.def?.ship){say('RIO: '+w.name+' é antinavio. Trave uma fragata.','a');return}
- if(!d.ir&&!tgt){say(d.ag?'RIO: Trave um alvo no solo primeiro (T).':'RIO: Sem trava de radar. Aperta T!','a');return}
+ if(!d.ir&&!tgt&&!d.dumb){say(d.ag?'RIO: Trave um alvo no solo primeiro (T).':'RIO: Sem trava de radar. Aperta T!','a');return}
  if(tgt&&d.ag&&tgt.kind!=='ground'){say('RIO: '+w.name+' é ar-solo. Trave um alvo no chão ou no mar.','a');return}
  if(tgt&&!d.ag&&tgt.kind==='ground'){say('RIO: Esse míssil é ar-ar. Para o chão use '+(A.wpn.agm?'a arma 5 ('+A.wpn.agm.name+')':'')+(A.wpn.agm&&A.wpn.bomb?' ou ':'')+(A.wpn.bomb?'a 6 ('+A.wpn.bomb.name+')':'')+(A.gun.n?', ou o canhão.':'.'),'a');return}
  if(!S.inf){st.loaded=false;if(st.mesh)st.mesh.visible=false}
@@ -2602,7 +2641,7 @@ async function custSave(r){delete ACM[r.id];if(HG.models)delete HG.models[r.id];
   gen5:{n:'5ª geração (classe F-22/F-35)',era:2010,v:{prop:false,empty:14000,fuel:8200,mil:116000,ab:80000,S:78,span:13.6,vne:800,gLim:9,fbw:true,roll:4.6,CLa:4.2,aSt:.52,cd0:.016,k:.08,wave:1.1,ram:.5}}};
  const HLM=new THREE.MeshBasicMaterial({color:0xffb547}),TAGS=[['airframe','fuselagem'],['canopy','vidro'],['gear','trem'],['prop','hélice'],['hidden','esconder']];
  const ofTab=k=>{for(const b of document.querySelectorAll('.oftabs [data-of]'))b.classList.toggle('on',b.dataset.of===k);
-  for(const [id,kk] of [['ofMod','mod'],['ofPec','pec'],['ofVoo','voo'],['ofChk','chk']])$c(id).classList.toggle('hide',kk!==k)};
+  for(const [id,kk] of [['ofMod','mod'],['ofPec','pec'],['ofVoo','voo'],['ofArm','arm'],['ofChk','chk']])$c(id).classList.toggle('hide',kk!==k)};
  for(const b of document.querySelectorAll('.oftabs [data-of]'))b.onclick=()=>ofTab(b.dataset.of);
  const ofHL=(i,on)=>{const m=HG&&HG.cur;if(!m)return;m.traverse(n=>{if(!n.isMesh||n.userData.oi!==i)return;
    if(on){if(!n.userData.om)n.userData.om=n.material;n.material=HLM}else if(n.userData.om){n.material=n.userData.om;delete n.userData.om}})};
@@ -2626,6 +2665,10 @@ async function custSave(r){delete ACM[r.id];if(HG.models)delete HG.models[r.id];
   if(A.prop&&fl.length)out.push({s:'e',k:'chama',t:'Avião a hélice com chama de pós-combustor: é esse o "foguete" saindo da fuselagem.',f:'Tirar a chama',fn:()=>ofApplyOv(x=>{x.ov.fl=[]})});
   if(f0&&(f0[2]<0||f0[2]>(r.len||10)*1.25))out.push({s:'a',k:'chama',t:'A chama está fora do corpo ('+(+f0[2]).toFixed(1)+' m atrás do olho, num avião de '+r.len+' m).',f:'Recolocar atrás',
    fn:()=>ofApplyOv(x=>{x.ov.fl=[[0,+((d.h||2)*.35-(x.eye[1]||1)).toFixed(2),+((x.eye[0]||0)-(d.tail||0)+.3).toFixed(2)]]})});
+  const era=(A.era||r.era);if(era)for(const [sl,lab] of WSLOT){const w=(A.wpn||{})[sl];if(!w)continue;
+   const c=WCAT.find(x=>x.s===sl&&x.m===w.m&&x.n===w.name)||WCAT.find(x=>x.s===sl&&x.m===w.m);
+   if(c&&c.e>era+2)out.push({s:'a',k:'epoca',t:lab+': '+w.name+' entrou em serviço em '+c.e+', e o avião é de '+era+'.',f:'Tirar',
+    fn:()=>ofApplyOv(x=>{const ww=Object.assign({},ACFT[x.id].wpn);ww[sl]=null;x.ov.wpn=ww})})}
   if(r.len<5||r.len>80)out.push({s:'a',k:'escala',t:'Comprimento de '+r.len+' m: confira. Caça de verdade tem de 9 a 23 m.'});
   if(!(r.nodeList||[]).length)out.push({s:'i',k:'pecas',t:'Abra o avião no hangar uma vez para a Oficina ler as peças.'});
   const box=$c('ofLint');if(box){box.textContent=out.length?'':'Nada esquisito encontrado. 👍';
@@ -2637,7 +2680,7 @@ async function custSave(r){delete ACM[r.id];if(HG.models)delete HG.models[r.id];
   $c('ofName').textContent=r.name;$c('ofLen').value=r.len;$c('ofUp').value=(r.orient&&r.orient.up)||'+y';
   $c('ofProp').checked=!!A.prop;$c('ofAb').checked=!!(A.fl||[]).length;
   $c('ofFx').value=fl?fl[0]:0;$c('ofFy').value=fl?fl[1]:0;$c('ofFz').value=fl?fl[2]:0;
-  ofNodes();ofFmSync();ofLint()}
+  ofNodes();ofFmSync();ofArmSync();ofLint()}
  function ofFmBuild(){for(const [box,F] of [[$c('ofFmS'),FMS],[$c('ofFmA'),FMA]]){if(!box||box.dataset.b)continue;box.dataset.b='1';
    const row=document.createElement('div');row.className='mprow';
    for(const [k,lab,st,dg] of F){const l=document.createElement('label');l.className='sub';l.textContent=lab+' ';
@@ -2655,7 +2698,41 @@ async function custSave(r){delete ACM[r.id];if(HG.models)delete HG.models[r.id];
   el.textContent='Peso cheio '+Math.round(m)+' kg · carga de asa '+wl.toFixed(0)+' kg/m² · '+(pw?'empuxo estático/peso ':'empuxo/peso ')+tw.toFixed(2)+' · estol a '+Math.round(vs)+' kt (limpo, no mar)';
   el.style.color=tw>1.6||tw<.15||vs>190?'var(--amber)':''}
  const ofFmApply=()=>ofApplyOv(r=>{for(const [k] of FMS.concat(FMA)){const i=$c('ofF_'+k);if(i&&i.value!=='')r.ov[k]=+i.value}r.ov.fbw=$c('ofFbw').checked});
- CUST.sync=ofSync;CUST.lint=ofLint;CUST.tab=ofTab;CUST.fm=ofFmSync;CUST.deriv=ofDeriv;
+ /* ---- armamento: um seletor por slot, filtrado pelo ano do avião ---- */
+ const ofEraOf=()=>{const r=CUST.recs[CUST.cur];return (r&&((r.ov||{}).era||r.era))||2000};
+ function ofArmBuild(){const box=$c('ofSlots');if(!box||box.dataset.b)return;box.dataset.b='1';
+  for(const [sl,lab] of WSLOT){const row=document.createElement('div');row.className='mprow';
+   const l=document.createElement('label');l.className='sub';l.textContent=lab+' ';
+   const se=document.createElement('select');se.id='ofW_'+sl;l.appendChild(se);
+   const q=document.createElement('label');q.className='sub';q.textContent=' quantos ';
+   const qi=document.createElement('input');qi.type='number';qi.min=0;qi.max=12;qi.step=1;qi.id='ofN_'+sl;qi.style.width='4em';q.appendChild(qi);
+   row.append(l,q);box.appendChild(row)}
+  const gp=$c('ofGunP');for(const [i,g] of GUNP.entries()){const o=document.createElement('option');o.value=i;o.textContent=g.e+' · '+g.n;gp.appendChild(o)}
+  const gf=$c('ofGunF');gf.className='mprow';
+  for(const [k,lab,st] of [['n','Munição',10],['rate','Tiros por segundo',1],['v','Velocidade (m/s)',5],['dmg','Dano por tiro',.005]]){
+   const l=document.createElement('label');l.className='sub';l.textContent=lab+' ';const i=document.createElement('input');i.type='number';i.step=st;i.id='ofG_'+k;i.style.width='5.5em';l.appendChild(i);gf.appendChild(l)}}
+ function ofArmSync(){const r=CUST.recs[CUST.cur];if(!r)return;ofArmBuild();const A=ACFT[r.id]||{},era=ofEraOf(),free=$c('ofFree').checked;
+  $c('ofEra').value=era;
+  for(const [sl] of WSLOT){const se=$c('ofW_'+sl),cur=(A.wpn||{})[sl];se.textContent='';
+   const none=document.createElement('option');none.value='';none.textContent='— nenhum —';se.appendChild(none);
+   WCAT.forEach((w,i)=>{if(w.s!==sl)return;if(!free&&w.e>era)return;const o=document.createElement('option');o.value=i;o.textContent=w.n+' ('+w.e+')';se.appendChild(o)});
+   if(cur){let i=WCAT.findIndex(w=>w.s===sl&&w.m===cur.m&&w.n===cur.name);if(i<0)i=WCAT.findIndex(w=>w.s===sl&&w.m===cur.m);
+    if(i>=0&&!se.querySelector('option[value="'+i+'"]')){const o=document.createElement('option');o.value=i;o.textContent=WCAT[i].n+' ('+WCAT[i].e+') — fora de época';se.appendChild(o)}
+    se.value=i>=0?String(i):''}else se.value='';
+   $c('ofN_'+sl).value=cur?cur.n:0}
+  const g=A.gun||{};for(const k of ['n','rate','v','dmg'])$c('ofG_'+k).value=g[k]!=null?g[k]:0;
+  let gi=GUNP.findIndex(x=>x.v.name===g.name);if(gi<0)gi=GUNP.findIndex(x=>Math.abs(x.v.rate-(g.rate||0))<1);$c('ofGunP').value=String(Math.max(0,gi))}
+ const ofArmApply=()=>ofApplyOv(r=>{const w={};
+   for(const [sl] of WSLOT){const i=$c('ofW_'+sl).value,n=Math.max(0,Math.min(12,+$c('ofN_'+sl).value||0));
+    if(i===''||!n){w[sl]=null;continue}const c=WCAT[+i];w[sl]={m:c.m,n,kg:c.kg,name:c.n,sh:c.sh,e:c.e}}
+   r.ov.wpn=w;r.ov.gun={n:+$c('ofG_n').value||1,rate:+$c('ofG_rate').value||1,v:+$c('ofG_v').value||800,dmg:+$c('ofG_dmg').value||.05,name:(ACFT[r.id].gun||{}).name||'Canhão'};
+   const e=+$c('ofEra').value;if(e)r.ov.era=e,r.era=e});
+ CUST.sync=ofSync;CUST.lint=ofLint;CUST.tab=ofTab;CUST.fm=ofFmSync;CUST.arm=ofArmSync;CUST.deriv=ofDeriv;
+ $c('ofArmApply').onclick=ofArmApply;
+ $c('ofArmReset').onclick=()=>ofApplyOv(r=>{delete r.ov.wpn;delete r.ov.gun});
+ $c('ofFree').onchange=ofArmSync;$c('ofEra').onchange=()=>ofApplyOv(r=>{const e=+$c('ofEra').value;if(e)r.ov.era=e,r.era=e});
+ $c('ofGunGo').onclick=()=>{const g=GUNP[+$c('ofGunP').value];if(!g)return;for(const k of ['n','rate','v','dmg'])$c('ofG_'+k).value=g.v[k];
+  ofApplyOv(r=>{r.ov.gun=Object.assign({},g.v);if(!r.ov.era&&g.e)r.ov.era=g.e,r.era=g.e}).then(()=>msg('Canhão trocado para '+g.n+'.'))};
  $c('ofFmApply').onclick=ofFmApply;
  $c('ofFmReset').onclick=()=>ofApplyOv(r=>{for(const [k] of FMS.concat(FMA))delete r.ov[k];delete r.ov.fbw;delete r.ov.era});
  $c('ofPreGo').onclick=()=>{const k=$c('ofPre').value,P=FMP[k];if(!P)return msg('Escolha um preset primeiro.');

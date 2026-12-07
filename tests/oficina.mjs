@@ -113,6 +113,50 @@ const voou = await p.evaluate(async (i) => { const t = __tomcat; t.S.fh = true; 
   t.sim(12); return { estado: P.state, kias: Math.round(P.kias), alt: Math.round(P.pos.y), rpm: P.rpm || 0 }; }, id);
 ok.voaComFichaWW2 = voou.estado === 'fly' && voou.kias > 60 && voou.kias < 460 && voou.alt > 500;
 
+// 12) aba Armas: filtro por época, arsenal de WW2 e canhão de verdade
+await p.evaluate(() => { __tomcat.CUST.tab('arm'); const e = document.getElementById('ofEra'); e.value = '1944'; e.dispatchEvent(new Event('change')); });
+await p.waitForFunction((i) => __tomcat.ACFT[i].era === 1944, id, { timeout: 60000 });
+const arm = await p.evaluate(() => { const q = (i) => document.getElementById(i);
+  const ops = (sl) => [...q('ofW_' + sl).options].map((o) => o.textContent);
+  return { ir: ops('aim9'), ag: ops('agm'), bomb: ops('bomb') }; });
+// o que está montado fora de época continua aparecendo (marcado), mas não é mais oferecido
+const oferta = (L) => L.filter((x) => !/fora de época/.test(x));
+ok.filtroPorEpoca = !oferta(arm.ir).some((x) => /Sidewinder|Magic|Archer/.test(x)) && arm.ag.some((x) => /HVAR/.test(x)) && arm.bomb.some((x) => /AN-M64/.test(x));
+ok.semArmaModernaEm1944 = !oferta(arm.bomb).some((x) => /GBU-12/.test(x)) && arm.bomb.some((x) => /fora de época/.test(x));
+
+// escolhe foguete HVAR + bomba de 500 lb + canhão .50 e aplica
+await p.evaluate(() => { const q = (i) => document.getElementById(i);
+  const pick = (sl, re) => { const se = q('ofW_' + sl); const o = [...se.options].find((x) => re.test(x.textContent)); if (o) se.value = o.value; };
+  pick('agm', /HVAR/); q('ofN_agm').value = '6'; pick('bomb', /AN-M64/); q('ofN_bomb').value = '2';
+  q('ofN_aim9').value = '0'; q('ofN_aim7').value = '0'; q('ofN_aim54').value = '0';
+  q('ofGunP').value = String([...q('ofGunP').options].findIndex((o) => /Browning M2/.test(o.textContent)));
+  q('ofArmApply').click(); });
+await p.waitForFunction((i) => { const w = __tomcat.ACFT[i].wpn; return w && w.agm && w.agm.m === 'hvar' && w.agm.n === 6; }, id, { timeout: 60000 });
+const ld = await p.evaluate((i) => { const A = __tomcat.ACFT[i], B = __tomcat.ACFT.f16;
+  return { agm: A.wpn.agm, bomb: A.wpn.bomb, ir: A.wpn.aim9, gun: A.gun, baseAgm: B.wpn.agm.name, baseGun: B.gun.rate }; }, id);
+ok.armaDeGuerraMontada = ld.agm.m === 'hvar' && ld.bomb.m === 'anm64' && ld.bomb.n === 2 && !ld.ir;
+ok.armamentoNaoEstragaABase = /Maverick/.test(ld.baseAgm) && ld.baseGun === 100;
+
+// 13) verificador acusa arma fora de época
+await p.evaluate(() => { const q = (i) => document.getElementById(i); q('ofFree').checked = true; q('ofFree').dispatchEvent(new Event('change'));
+  const se = q('ofW_aim9'), o = [...se.options].find((x) => /AIM-9X/.test(x.textContent)); se.value = o.value; q('ofN_aim9').value = '2'; q('ofArmApply').click(); });
+await p.waitForFunction((i) => (__tomcat.ACFT[i].wpn.aim9 || {}).m === 'aim9x', id, { timeout: 60000 });
+const lint2 = await p.evaluate(() => __tomcat.CUST.lint().map((o) => o.k));
+ok.verificadorAchaAnacronismo = lint2.includes('epoca');
+await p.evaluate(() => { const d = [...document.querySelectorAll('#ofChk .oflint')].find((x) => /entrou em serviço/.test(x.textContent)); __tomcat.CUST.tab('chk'); d.querySelector('button').click(); });
+await p.waitForFunction((i) => !__tomcat.ACFT[i].wpn.aim9, id, { timeout: 60000 });
+ok.consertaAnacronismo = true;
+
+// 14) o foguete burro dispara e o canhão antigo atira
+const tiro = await p.evaluate(async (i) => { const t = __tomcat; t.S.fh = true; t.S.flight = 'assist'; await t.selectAircraft(i); setupPlayer(i);
+  t.S.mission = 'fly'; t.startGame(); t.placeAir(); const P = t.P; P.pos.set(0, 1200, -20000); P.vel.set(0, 0, -110); t.MS.length = 0;
+  P.wpn = 5; const n0 = (P.stores.agm || []).filter((x) => x.loaded).length; t.fireMissile(); t.sim(2);
+  const foguete = t.MS.filter((m) => m.alive && m.type === 'hvar').length;
+  P.wpn = 1; t.K.Space = true; t.sim(1.2); t.K.Space = false; const balas = (t.ACFT[i].gun.n - P.gun);
+  return { foguete, n0, balas, rate: t.ACFT[i].gun.rate }; }, id);
+ok.fogueteBurroDispara = tiro.foguete > 0;
+ok.canhaoAntigoAtira = tiro.balas > 20 && tiro.balas < 160;
+
 ok.semErros = errs.length === 0;
-console.log(JSON.stringify(ok), JSON.stringify({ r0, lint1, pec, esc, voo, voou }).slice(0, 500), errs.slice(0, 3)); await b.close();
+console.log(JSON.stringify(ok), JSON.stringify({ r0, lint1, pec, esc, voo, voou, arm, ld, lint2, tiro }).slice(0, 500), errs.slice(0, 3)); await b.close();
 if (Object.values(ok).every(Boolean)) console.log('OK: Oficina passou'); else { console.log('FALHOU'); process.exit(1); }
