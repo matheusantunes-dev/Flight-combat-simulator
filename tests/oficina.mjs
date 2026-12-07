@@ -88,6 +88,31 @@ const expJson = await p.evaluate(async () => { let txt = null; const orig = URL.
   return txt ? await txt.text() : null; });
 const spec = expJson && JSON.parse(expJson);
 ok.exportaFicha = !!(spec && spec.fcsplane === 1 && spec.spec && spec.spec.nodes && !spec.spec.buf && spec.spec.ov);
+// 9) aba Voo: preset de época, override da ficha técnica e números derivados
+await p.evaluate(() => { __tomcat.CUST.tab('voo'); const s = document.getElementById('ofPre'); s.value = 'ww2'; document.getElementById('ofPreGo').click(); });
+await p.waitForFunction((i) => __tomcat.ACFT[i].era === 1944, id, { timeout: 60000 });
+const voo = await p.evaluate((i) => { const A = __tomcat.ACFT[i], B = __tomcat.ACFT.f16;
+  return { prop: A.prop, S: A.S, vne: A.vne, ab: A.ab, baseS: B.S, baseProp: !!B.prop, der: document.getElementById('ofDeriv').textContent }; }, id);
+ok.presetDeEpoca = voo.prop === true && Math.abs(voo.S - 21.8) < .01 && voo.vne === 440 && voo.ab === 0;
+ok.presetNaoEstragaABase = Math.abs(voo.baseS - 27.87) < .01 && voo.baseProp === false;
+ok.derivadosAoVivo = /carga de asa/.test(voo.der) && /estol a \d+ kt/.test(voo.der);
+
+// 10) campo editado à mão manda, e "voltar para a base" devolve tudo
+await p.evaluate(() => { const i = document.getElementById('ofF_empty'); i.value = '4100'; i.dispatchEvent(new Event('input')); document.getElementById('ofFmApply').click(); });
+await p.waitForFunction((i) => __tomcat.ACFT[i].empty === 4100, id, { timeout: 60000 });
+ok.campoAMao = true;
+await p.evaluate(() => document.getElementById('ofFmReset').click());
+await p.waitForFunction((i) => __tomcat.ACFT[i].empty === __tomcat.ACFT.f16.empty && __tomcat.ACFT[i].era === undefined, id, { timeout: 60000 });
+ok.voltaParaABase = await p.evaluate((i) => Object.keys(__tomcat.CUST.recs[i].ov).every((k) => !['empty', 'S', 'vne', 'era', 'fbw'].includes(k)), id);
+
+// 11) com a ficha de WW2 o avião voa mesmo (sem explodir nem travar)
+await p.evaluate(() => { const s = document.getElementById('ofPre'); s.value = 'ww2'; document.getElementById('ofPreGo').click(); });
+await p.waitForFunction((i) => __tomcat.ACFT[i].era === 1944, id, { timeout: 60000 });
+const voou = await p.evaluate(async (i) => { const t = __tomcat; t.S.fh = true; t.S.flight = 'assist'; await t.selectAircraft(i); setupPlayer(i);
+  t.S.mission = 'fly'; t.startGame(); t.placeAir(); const P = t.P; P.pos.set(0, 2000, -20000); P.vel.set(0, 0, -90); P.thr = .9;
+  t.sim(12); return { estado: P.state, kias: Math.round(P.kias), alt: Math.round(P.pos.y), rpm: P.rpm || 0 }; }, id);
+ok.voaComFichaWW2 = voou.estado === 'fly' && voou.kias > 60 && voou.kias < 460 && voou.alt > 500;
+
 ok.semErros = errs.length === 0;
-console.log(JSON.stringify(ok), JSON.stringify({ r0, lint1, pec, esc }).slice(0, 500), errs.slice(0, 3)); await b.close();
+console.log(JSON.stringify(ok), JSON.stringify({ r0, lint1, pec, esc, voo, voou }).slice(0, 500), errs.slice(0, 3)); await b.close();
 if (Object.values(ok).every(Boolean)) console.log('OK: Oficina passou'); else { console.log('FALHOU'); process.exit(1); }

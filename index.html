@@ -390,7 +390,7 @@ body.touch #pause .main{order:-1;width:min(300px,100%)}body.touch #pause .keys{w
   <div class="mprow"><button class="btn" id="custGo" type="button">Baixar e colocar no hangar</button></div>
   <p class="sub" id="custMsg"></p>
   <div id="custEdit" class="hide"><h3>Oficina: <span id="ofName"></span></h3>
-   <div class="oftabs"><button class="on" data-of="mod" type="button">Modelo</button><button data-of="pec" type="button">Peças</button><button data-of="chk" type="button">Verificador <span id="ofBadge"></span></button></div>
+   <div class="oftabs"><button class="on" data-of="mod" type="button">Modelo</button><button data-of="pec" type="button">Peças</button><button data-of="voo" type="button">Voo</button><button data-of="chk" type="button">Verificador <span id="ofBadge"></span></button></div>
    <div id="ofMod">
     <div class="mprow"><label class="sub">Comprimento real (m) <input id="ofLen" type="number" min="4" max="80" step=".1" style="width:5.5em"></label>
      <label class="sub">Eixo de cima <select id="ofUp"><option value="+y">Y para cima (normal)</option><option value="+z">Z para cima (vem do Blender/CAD)</option></select></label></div>
@@ -400,6 +400,13 @@ body.touch #pause .main{order:-1;width:min(300px,100%)}body.touch #pause .keys{w
     <div class="mprow"><label class="sub"><input type="checkbox" id="ofProp"> motor a hélice (gira a hélice e muda a física)</label></div>
    </div>
    <div id="ofPec" class="hide"><p class="sub">Passe o dedo ou o mouse para a peça piscar no hangar, e marque o que ela é. <b>Hélice</b> é o que resolve hélice parada; <b>esconder</b> apaga malha sobrando.</p><div id="ofNodes"></div></div>
+   <div id="ofVoo" class="hide">
+    <div class="mprow"><label class="sub">Preset de época <select id="ofPre"><option value="">escolher…</option></select></label><button class="btn alt" id="ofPreGo" type="button">Preencher</button>
+     <label class="sub"><input type="checkbox" id="ofFbw"> tem fly-by-wire (protege do estol e do parafuso)</label></div>
+    <div id="ofFmS"></div>
+    <details><summary class="sub">Avançado (aerodinâmica)</summary><div id="ofFmA"></div></details>
+    <div class="mprow"><button class="btn alt" id="ofFmApply" type="button">Aplicar ficha de voo</button><button class="btn alt" id="ofFmReset" type="button">Voltar para a base</button></div>
+    <p class="sub" id="ofDeriv"></p></div>
    <div id="ofChk" class="hide"><div id="ofLint" class="sub"></div></div>
    <div class="mprow"><button class="btn alt" id="ofExp" type="button">Exportar ficha</button><label class="sub">importar ficha <input id="ofImp" type="file" accept=".fcsplane,.json,application/json"></label></div>
   </div>
@@ -2582,9 +2589,20 @@ async function custSave(r){delete ACM[r.id];if(HG.models)delete HG.models[r.id];
     Peças por lista (e não por regex de nome) é o que conserta hélice parada em modelo exportado como
     "Object_12"; o verificador cruza sinais independentes (cabine, hélice, chama) para apontar nariz
     invertido, como um lint. */
+ /* ---- ficha de voo: campos, presets por época e números derivados ao vivo ----
+    Camada "simples" = o que todo mundo entende (peso, empuxo, velocidade, G); "avançado" = o que o
+    modelo aerodinâmico usa de verdade. Os derivados (carga de asa, empuxo/peso, estol) são o
+    feedback ao vivo que o SimplePlanes dá com os marcadores de centro de massa. */
+ const FMS=[['empty','Peso vazio (kg)',10,0],['fuel','Combustível (kg)',10,0],['mil','Empuxo militar (N)',500,0],['ab','Extra do pós-combustor (N)',500,0],['vne','Velocidade máxima (kt)',5,0],['gLim','Limite de G',.5,1],['roll','Rolagem (rad/s)',.1,1]];
+ const FMA=[['S','Área da asa (m²)',.5,1],['span','Envergadura (m)',.2,1],['CLa','Sustentação por rad (CLa)',.1,2],['aSt','Alfa de estol (rad)',.01,2],['cd0','Arrasto parasita (cd0)',.001,3],['k','Induzido (k)',.005,3],['wave','Arrasto de onda',.05,2],['ram','Ganho de ram',.05,2]];
+ const FMP={ww2:{n:'Caça WW2 a pistão (classe P-51)',era:1944,v:{prop:true,empty:3465,fuel:720,mil:13000,ab:0,S:21.8,span:11.3,vne:440,gLim:8,fbw:false,roll:2.4,CLa:4.6,aSt:.38,cd0:.027,k:.062,wave:0,ram:-1.2}},
+  korea:{n:'Jato de Coreia (classe MiG-15/F-86)',era:1951,v:{prop:false,empty:3680,fuel:1420,mil:26500,ab:0,S:20.6,span:10.1,vne:580,gLim:8,fbw:false,roll:2.8,CLa:4.2,aSt:.4,cd0:.022,k:.085,wave:.5,ram:.1}},
+  gen3:{n:'3ª geração (classe F-4/MiG-21)',era:1965,v:{prop:false,empty:13750,fuel:6000,mil:106000,ab:70000,S:49.2,span:11.7,vne:750,gLim:7.3,fbw:false,roll:2.6,CLa:3.6,aSt:.4,cd0:.024,k:.1,wave:.15,ram:.6}},
+  gen4:{n:'4ª geração (classe F-16/F-18)',era:1985,v:{prop:false,empty:8570,fuel:3175,mil:76000,ab:55000,S:27.9,span:9.96,vne:800,gLim:9,fbw:true,roll:4.2,CLa:4,aSt:.44,cd0:.019,k:.1,wave:.85,ram:.4}},
+  gen5:{n:'5ª geração (classe F-22/F-35)',era:2010,v:{prop:false,empty:14000,fuel:8200,mil:116000,ab:80000,S:78,span:13.6,vne:800,gLim:9,fbw:true,roll:4.6,CLa:4.2,aSt:.52,cd0:.016,k:.08,wave:1.1,ram:.5}}};
  const HLM=new THREE.MeshBasicMaterial({color:0xffb547}),TAGS=[['airframe','fuselagem'],['canopy','vidro'],['gear','trem'],['prop','hélice'],['hidden','esconder']];
  const ofTab=k=>{for(const b of document.querySelectorAll('.oftabs [data-of]'))b.classList.toggle('on',b.dataset.of===k);
-  for(const [id,kk] of [['ofMod','mod'],['ofPec','pec'],['ofChk','chk']])$c(id).classList.toggle('hide',kk!==k)};
+  for(const [id,kk] of [['ofMod','mod'],['ofPec','pec'],['ofVoo','voo'],['ofChk','chk']])$c(id).classList.toggle('hide',kk!==k)};
  for(const b of document.querySelectorAll('.oftabs [data-of]'))b.onclick=()=>ofTab(b.dataset.of);
  const ofHL=(i,on)=>{const m=HG&&HG.cur;if(!m)return;m.traverse(n=>{if(!n.isMesh||n.userData.oi!==i)return;
    if(on){if(!n.userData.om)n.userData.om=n.material;n.material=HLM}else if(n.userData.om){n.material=n.userData.om;delete n.userData.om}})};
@@ -2619,8 +2637,30 @@ async function custSave(r){delete ACM[r.id];if(HG.models)delete HG.models[r.id];
   $c('ofName').textContent=r.name;$c('ofLen').value=r.len;$c('ofUp').value=(r.orient&&r.orient.up)||'+y';
   $c('ofProp').checked=!!A.prop;$c('ofAb').checked=!!(A.fl||[]).length;
   $c('ofFx').value=fl?fl[0]:0;$c('ofFy').value=fl?fl[1]:0;$c('ofFz').value=fl?fl[2]:0;
-  ofNodes();ofLint()}
- CUST.sync=ofSync;CUST.lint=ofLint;CUST.tab=ofTab;
+  ofNodes();ofFmSync();ofLint()}
+ function ofFmBuild(){for(const [box,F] of [[$c('ofFmS'),FMS],[$c('ofFmA'),FMA]]){if(!box||box.dataset.b)continue;box.dataset.b='1';
+   const row=document.createElement('div');row.className='mprow';
+   for(const [k,lab,st,dg] of F){const l=document.createElement('label');l.className='sub';l.textContent=lab+' ';
+    const inp=document.createElement('input');inp.type='number';inp.step=st;inp.id='ofF_'+k;inp.dataset.fm=k;inp.style.width='6em';inp.dataset.dg=dg;
+    inp.oninput=ofDeriv;l.appendChild(inp);const tag=document.createElement('span');tag.id='ofT_'+k;tag.className='sub';l.appendChild(tag);row.appendChild(l)}
+   box.appendChild(row)}
+  const sel=$c('ofPre');if(sel&&!sel.dataset.b){sel.dataset.b='1';for(const k in FMP){const o=document.createElement('option');o.value=k;o.textContent=FMP[k].n;sel.appendChild(o)}}}
+ function ofFmSync(){const r=CUST.recs[CUST.cur];if(!r)return;ofFmBuild();const A=ACFT[r.id]||{},ov=r.ov||{};
+  for(const [k,,,dg] of FMS.concat(FMA)){const i=$c('ofF_'+k);if(!i)continue;const v=A[k];i.value=v==null?'':(+v).toFixed(+i.dataset.dg).replace(/\.?0+$/,'')||0;
+   const t=$c('ofT_'+k);if(t)t.textContent=k in ov?'':' (da base)'}
+  $c('ofFbw').checked=!!A.fbw;ofDeriv()}
+ function ofDeriv(){const r=CUST.recs[CUST.cur],el=$c('ofDeriv');if(!r||!el)return;const g=k=>{const i=$c('ofF_'+k);const v=i?+i.value:NaN;return isFinite(v)?v:(ACFT[r.id]||{})[k]};
+  const m=g('empty')+g('fuel'),S=g('S')||1,tw=(g('mil')+g('ab'))/Math.max(1,m*G0),wl=m/S,clx=Math.max(.2,g('CLa')*g('aSt')),
+   vs=Math.sqrt(2*m*G0/(1.225*S*clx))*1.94384,pw=g('prop')||(ACFT[r.id]||{}).prop;
+  el.textContent='Peso cheio '+Math.round(m)+' kg · carga de asa '+wl.toFixed(0)+' kg/m² · '+(pw?'empuxo estático/peso ':'empuxo/peso ')+tw.toFixed(2)+' · estol a '+Math.round(vs)+' kt (limpo, no mar)';
+  el.style.color=tw>1.6||tw<.15||vs>190?'var(--amber)':''}
+ const ofFmApply=()=>ofApplyOv(r=>{for(const [k] of FMS.concat(FMA)){const i=$c('ofF_'+k);if(i&&i.value!=='')r.ov[k]=+i.value}r.ov.fbw=$c('ofFbw').checked});
+ CUST.sync=ofSync;CUST.lint=ofLint;CUST.tab=ofTab;CUST.fm=ofFmSync;CUST.deriv=ofDeriv;
+ $c('ofFmApply').onclick=ofFmApply;
+ $c('ofFmReset').onclick=()=>ofApplyOv(r=>{for(const [k] of FMS.concat(FMA))delete r.ov[k];delete r.ov.fbw;delete r.ov.era});
+ $c('ofPreGo').onclick=()=>{const k=$c('ofPre').value,P=FMP[k];if(!P)return msg('Escolha um preset primeiro.');
+  ofApplyOv(r=>{for(const q in P.v)r.ov[q]=P.v[q];r.ov.era=P.era;r.era=P.era}).then(()=>msg('Ficha preenchida com '+P.n+'. Ajuste o que for diferente no seu avião.'))};
+ $c('ofFbw').onchange=ofDeriv;
  $c('ofLenApply').onclick=()=>rebuild(r=>{r.len=clamp(+$c('ofLen').value||r.len,4,80)});
  $c('ofUp').onchange=()=>rebuild(r=>{r.orient=Object.assign({},r.orient,{up:$c('ofUp').value});r.eyeSet=false});
  $c('ofProp').onchange=()=>ofApplyOv(r=>{r.ov.prop=$c('ofProp').checked});
