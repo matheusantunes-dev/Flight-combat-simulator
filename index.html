@@ -2658,8 +2658,21 @@ async function custScene(buf){const u8=new Uint8Array(buf),dec=await MESHOPT.cat
 /* A Oficina trabalha com a FICHA do avião: o que você edita vira override explícito e o resto continua
    herdado do caça-base. É o princípio do Lua de avião do DCS e dos sockets do Unity — geometria importada
    não se adivinha, se declara. */
-function custOpt(r){return Object.assign({},r.orient||{},{nodes:r.nodes||null})}
+function custOpt(r){const ov=r.ov||{};return Object.assign({},r.orient||{},{nodes:r.nodes||null,prop:ov.prop!==undefined?!!ov.prop:!!((ACFT[r.base]||{}).prop)})}
 function ovSet(o,k,v){const p=(''+k).split('.');let t=o;for(let i=0;i<p.length-1;i++)t=t[p[i]]||(t[p[i]]={});t[p[p.length-1]]=v}
+/* Achar a hélice por geometria, não por nome: num modelo exportado como "Object_7" o nome não diz nada.
+   A hélice de um avião de tração é a peça (1) mais à frente, (2) fina no eixo do nariz, (3) com altura e
+   largura parecidas (é um disco) e (4) centrada no meio. É a mesma ideia que um importador de verdade usa
+   para achar eixo e pivô: medir, não acreditar no nome. Vale para qualquer avião a hélice, importado ou não. */
+function propScore(L){if(!L||!L.length||!L[0].c)return null;
+ const cx=L.map(n=>n.c[0]),maxX=Math.max(...cx),minX=Math.min(...cx),H=Math.max(...L.map(n=>n.s[1])),W=Math.max(...L.map(n=>n.s[2]));
+ let best=null;for(const n of L){const [sx,sy,sz]=n.s,[ax,,az]=n.c;
+  const front=(ax-minX)/Math.max(.01,maxX-minX),thin=clamp(1-(sx/Math.max(.01,Math.max(sy,sz)))/.5,0,1),
+   disc=Math.min(sy,sz)/Math.max(.01,Math.max(sy,sz)),ctr=clamp(1-Math.abs(az)/Math.max(.01,W*.18),0,1),
+   big=clamp(Math.max(sy,sz)/Math.max(.01,H)/.45,0,1);
+  const sc2=2.2*front+1.5*thin+disc+ctr+big;
+  if(!best||sc2>best.sc)best={n,sc:sc2,front,thin,disc,ctr,big}}
+ return best}
 function custNormalize(sc,o){const wrap=new THREE.Group();
  // eixo de cima: modelo vindo de CAD/Blender costuma ter Z para cima (o "Up axis" do importador)
  if((o.up||'+y')==='+z'){const fix=new THREE.Group();fix.rotation.x=-Math.PI/2;fix.add(sc);wrap.add(fix)}else wrap.add(sc);
@@ -2672,15 +2685,18 @@ function custNormalize(sc,o){const wrap=new THREE.Group();
  wrap.position.set(-c.x,-bb.min.y,-c.z);const root=new THREE.Group();root.add(wrap);root.updateMatrixWorld(true);
  const G={};const grp=k=>G[k]||(G[k]=Object.assign(new THREE.Group(),{name:'cx-'+k}));const meshes=[];wrap.traverse(n=>{if(n.isMesh)meshes.push(n)});
  const M=o.nodes||null,list=[];meshes.forEach((n,i)=>{n.userData.oi=i});
- for(const n of meshes){const i=n.userData.oi;let nm='';for(let q=n;q&&q!==wrap;q=q.parent)nm+=' '+(q.name||'');const mt=[].concat(n.material).map(m=>m&&m.name||'').join(' ');
-  // marcação à mão manda; o regex de nome continua, mas só como palpite inicial
+ const r2=v=>+v.toFixed(2);
+ // primeiro MEDE todas as peças (centro e tamanho, nariz em +X), depois decide o que é cada uma
+ for(const n of meshes){const i=n.userData.oi;let nm='';for(let q=n;q&&q!==wrap;q=q.parent)nm+=' '+(q.name||'');const mt=[].concat(n.material).map(m2=>m2&&m2.name||'').join(' ');
   let k=M&&M.prop&&M.prop.indexOf(i)>=0?'prop':M&&M.gear&&M.gear.indexOf(i)>=0?'landingOn':M&&M.canopy&&M.canopy.indexOf(i)>=0?'canopy':M&&M.hidden&&M.hidden.indexOf(i)>=0?'hidden':M&&M.airframe&&M.airframe.indexOf(i)>=0?'airframe':null;
-  if(!k)k=/prop(eller)?_|propel|h[eé]lice|spinner/i.test(nm)?'prop':/gear|wheel|tire|tyre|roda|landing/i.test(nm+' '+mt)?'landingOn':/glass|canopy|window|vidro|windscreen/i.test(nm+' '+mt)&&[].concat(n.material).every(m=>m&&m.transparent)?'canopy':'airframe';
-  const pos=n.geometry&&n.geometry.attributes.position;
-  // medida de cada peça (centro e tamanho, nariz em +X): é com isso que a Oficina acha a hélice sozinha
-  const bbn=new THREE.Box3().setFromObject(n),cn=bbn.getCenter(new V3()),sn=bbn.getSize(new V3()),r2=v=>+v.toFixed(2);
-  list.push({i,n:(n.name||'peça '+i).slice(0,40),t:pos?Math.round(pos.count/3):0,g:k,c:[r2(cn.x),r2(cn.y),r2(cn.z)],s:[r2(sn.x),r2(sn.y),r2(sn.z)]});
-  const g=grp(k);if(!g.parent)root.add(g);g.attach(n);if(k==='hidden')n.visible=false}
+  // marcação à mão manda; o regex de nome continua, mas só como palpite inicial
+  if(!k)k=/prop(eller)?_|propel|h[eé]lice|spinner/i.test(nm)?'prop':/gear|wheel|tire|tyre|roda|landing/i.test(nm+' '+mt)?'landingOn':/glass|canopy|window|vidro|windscreen/i.test(nm+' '+mt)&&[].concat(n.material).every(m2=>m2&&m2.transparent)?'canopy':'airframe';
+  const pos=n.geometry&&n.geometry.attributes.position,bbn=new THREE.Box3().setFromObject(n),cn=bbn.getCenter(new V3()),sn=bbn.getSize(new V3());
+  list.push({i,n:(n.name||'peça '+i).slice(0,40),t:pos?Math.round(pos.count/3):0,g:k,c:[r2(cn.x),r2(cn.y),r2(cn.z)],s:[r2(sn.x),r2(sn.y),r2(sn.z)],m:n})}
+ /* motor a hélice e ninguém marcou a hélice? acha sozinho, medindo. É isso que faz a hélice girar
+    em qualquer avião importado sem o jogador ter que saber qual "Object_N" é qual. */
+ if(o.prop&&!list.some(e=>e.g==='prop')){const b=propScore(list);if(b&&b.front>.72&&b.thin>.3){b.n.g='prop';b.n.auto=true}}
+ for(const e of list){const n=e.m;delete e.m;const g=grp(e.g);if(!g.parent)root.add(g);g.attach(n);if(e.g==='hidden')n.visible=false}
  root.updateMatrixWorld(true);const len=bb.max.x-bb.min.x;
  // medidas para o verificador: onde estão cabine, hélice e trem ao longo do avião
  const ctr=k=>{if(!G[k])return null;const b=new THREE.Box3().setFromObject(G[k]);return b.isEmpty()?null:+b.getCenter(new V3()).x.toFixed(3)};
@@ -2700,7 +2716,8 @@ function custLoad(id){const r=CUST.recs[id];if(!r)return Promise.resolve(null);l
  return (r.buf?Promise.resolve(r):custTx('readonly',st=>st.get(id)).then(x=>{if(!x)throw new Error('modelo sumiu do armazenamento');r.buf=x.buf;return r})).then(r=>custScene(r.buf)).then(sc=>{const N=custNormalize(sc,custOpt(r));return prepHD(N.root,id)}).catch(e=>{console.error('avião por link',e);return null}).finally(()=>loading--)}
 async function custBuild(r){// mede e preenche escala, olho, trem e chama
  const sc=await custScene(r.buf),N=custNormalize(sc,custOpt(r)),scale=r.len/Math.max(.01,N.len),gs=custGuess(N.root,scale,N.len),b=ACFT[r.base];
- r.nodeList=N.list;r.diag=Object.assign({},N.diag,{L:+N.len.toFixed(3),h:+gs.h.toFixed(2),tail:+gs.tail.toFixed(2)});r.ov=r.ov||{};r.nodes=r.nodes||{prop:[],canopy:[],gear:[],hidden:[],airframe:[]};r.specV=1;
+ r.nodeList=N.list.map(e=>{const o=Object.assign({},e);delete o.m;return o});r.diag=Object.assign({},N.diag,{L:+N.len.toFixed(3),h:+gs.h.toFixed(2),tail:+gs.tail.toFixed(2)});r.ov=r.ov||{};r.nodes=r.nodes||{prop:[],canopy:[],gear:[],hidden:[],airframe:[]};r.specV=1;
+ {const au=N.list.find(e=>e.auto);if(au){r.nodes.prop=[au.i];for(const k2 of ['airframe','canopy','gear','hidden'])r.nodes[k2]=(r.nodes[k2]||[]).filter(i=>i!==au.i)}}// a hélice achada sozinha fica marcada na ficha
  r.scale=+scale.toPrecision(5);if(!r.eyeSet)r.eye=gs.eye;const lift=r.drawGear?1.35:0;r.pgear=r.drawGear?{gy:-lift,w:[[r.eye[0]-.05*r.len,0,.1,.3,.18],[r.eye[0]-.32*r.len,-1.3,.15,.4,.24],[r.eye[0]-.32*r.len,1.3,.15,.4,.24]]}:null;
  r.gearH=+(r.eye[1]+lift).toFixed(2);r.fl=b&&b.prop?[]:[[0,+(gs.h*.35-r.eye[1]).toFixed(2),+(r.eye[0]-gs.tail+.3).toFixed(2)]];return r}
 const custMeta=()=>{try{return JSON.parse(localStorage.getItem('fcs-cust')||'[]')}catch(e){return[]}};
@@ -2751,19 +2768,7 @@ async function custSave(r){delete ACM[r.id];if(HG.models)delete HG.models[r.id];
  const ofSetTag=(r,i,k)=>rebuild(x=>{const N=x.nodes||(x.nodes={prop:[],canopy:[],gear:[],hidden:[],airframe:[]});
    for(const q in N)N[q]=(N[q]||[]).filter(v=>v!==i);(N[k]||(N[k]=[])).push(i);
    if(k==='prop'){x.ov=x.ov||{};x.ov.prop=true}});// marcar hélice já liga o motor a hélice na ficha
-/* Achar a hélice por geometria, não por nome: num modelo exportado como "Object_7" o nome não diz nada.
-   A hélice de um avião de tração é a peça (1) mais à frente, (2) fina no eixo do nariz, (3) com altura e
-   largura parecidas (é um disco) e (4) centrada no meio. É a mesma ideia que um importador usa para achar
-   eixo e pivô: medir, não adivinhar pelo nome. */
- function ofPropScore(L){if(!L||!L.length||!L[0].c)return null;
-  const cx=L.map(n=>n.c[0]),maxX=Math.max(...cx),minX=Math.min(...cx),H=Math.max(...L.map(n=>n.s[1])),W=Math.max(...L.map(n=>n.s[2]));
-  let best=null;for(const n of L){const [sx,sy,sz]=n.s,[ax,,az]=n.c;
-   const front=(ax-minX)/Math.max(.01,maxX-minX),thin=clamp(1-(sx/Math.max(.01,Math.max(sy,sz)))/.5,0,1),
-    disc=Math.min(sy,sz)/Math.max(.01,Math.max(sy,sz)),ctr=clamp(1-Math.abs(az)/Math.max(.01,W*.18),0,1),
-    big=clamp(Math.max(sy,sz)/Math.max(.01,H)/.45,0,1);
-   const sc=2.2*front+1.5*thin+disc+ctr+big;
-   if(!best||sc>best.sc)best={n,sc,front,thin,disc,ctr,big}}
-  return best}
+const ofPropScore=propScore;
  function ofNodes(){const r=CUST.recs[CUST.cur],box=$c('ofNodes');if(!box)return;box.textContent='';
   const L=(r&&r.nodeList)||[];
   {const f=document.createElement('div');f.className='ofipt';
@@ -3196,7 +3201,8 @@ function hgCamera(dt){propStep(dt);if(!HG.id)hgShow(S.ac);if(HG.auto&&!HG.drag)H
 function hgInspect(on){HG.insp=on;document.body.classList.toggle('hginsp',on);hgStats();if(on)HG.auto=false}
 function hgCycle(d){const ids=playable();hgShow(ids[(ids.indexOf(HG.id||S.ac)+d+ids.length)%ids.length])}
 
-function selectAircraft(id){S.ac=id;saveCfg();const go=$('#go');go.disabled=true;go.textContent='CARREGANDO '+ACFT[id].name.toUpperCase()+'...';
+function selectAircraft(id){S.ac=id;saveCfg();syncMenu();/* marca o avião na hora: esperar o modelo 3D carregar para só então acender o destaque dava ~2 s de tela mentindo */
+ const go=$('#go');go.disabled=true;go.textContent='CARREGANDO '+ACFT[id].name.toUpperCase()+'...';
  return loadAircraft(id).then(R=>{setupPlayer(id);resetP();if(G.mode==='menu')placeCat();go.disabled=false;go.textContent='DECOLAR';
   $('#loadst').textContent=R?ACFT[id].name+': modelo 3D e cockpit original carregados.':'Modelo 3D indisponível aqui: usando o modelo simplificado.';syncMenu()})}
 document.querySelector('[data-k=ac]').addEventListener('click',e=>{const b=e.target.closest('button');if(b)hgShow(b.dataset.v)},true);
@@ -3789,7 +3795,7 @@ async function teleport(name,lat,lon){if(G.mode!=='play')return false;say('Telep
 (function tpUI(){const box=document.getElementById('tpList');if(!box)return;
  for(const [n,la,lo] of TPLACES){const b=document.createElement('button');b.className='btn alt';b.textContent=n;
   b.onclick=()=>{setPause(false);teleport(n,la,lo)};box.appendChild(b)}})();
-window.__tomcat={get GEAR_H(){return GEAR_H},playable,TOUCH,updTouch,pbGround,worldSet,CUST,ACFT,custBuild,custSave,custNormalize,custRegister,custEditOpen,custOpt,BASES,rwyAt,rwyUV,nearBase,baseTick,papiTick,touchRwy,teleport,TPLACES,papi:()=>BASES.map(b=>(b.papi||[]).map(m=>m.material.color.getHex())),FBY,MCAM,RPL,VOX,fbySet,mcamSet,rplStart,rplStop,rplRec,dopUpd,vaporTick,voxTick,dop:()=>DOP,dvol:()=>DVOL,vapor:()=>vapor,boom:()=>boomT,simc(sec){for(let t=0;t<sec;t+=1/60){update(1/60);rplRec(1/60);updCamera(1/60);if(!RPL.on)syncModel(1/60);vaporTick(1/60);dopUpd();voxTick([],1/60)}},K,cockCam,VR,cmChance,updMissiles,ATM,AST,CLOUDS,cloudDepth,fog:()=>scene.fog.density,starOp:()=>starMat.opacity,smkN:()=>{let n=0;for(let i=0;i<SMK.max;i++)if(SMK.life[i]>0)n++;return n},hideCock:v=>{cockScene.visible=!v},skyG:(v,r)=>{SKYG=v;if(r)RAYL=r;applyTOD()},applyTOD2:()=>applyTOD(),wxApply2:()=>wxApply(),atm:()=>({el:+ATM.el.toFixed(1),cover:ATM.cover,rain:ATM.rain,wind:ATM.wind.toArray().map(v=>+v.toFixed(1)),spd:+P.spd.toFixed(1),gs:+(P.gs||0).toFixed(1),inCloud:+ATM.inCloud.toFixed(2)}),sndRender,engSynth,engProfile,SNDC,SPV,ENGV,ML,netAc,propOf:()=>me.hd&&me.hd.prop,CAMO,camOffMove,custScene,custNormalize,cam:()=>({yaw:lookYaw,pitch:lookPitch,view}),ccip,MDEF,ACFT,NEWAC,updBandit,HG,PB,EJ,eject,pbAction,placeCat,placeAir,gPhys,gTol,lockCycle,fireMissile,groundLeft,WR,CAMPAIGN,radar,RS,XR,RADIO,endGame,NET,WORLD,realH,JOY,VR,vrSet,worldGo,joyUI,mpJoin,mpHostStart,damage,AL,MS,DEB,SMK,FIR,ENEMY,explosion,wingCmd,spawnMissile,camera,P,G,S,T,MS,K,IN,startGame,setQ,spawnBandit,selectAircraft,get A(){return A},look(y,p){lookYaw=headYaw=y;lookPitch=headPitch=p;dragging=true},sim(sec,fn){for(let t=0;t<sec;t+=1/60){if(fn)fn(t);update(1/60)}}};
+window.__tomcat={get GEAR_H(){return GEAR_H},playable,propStep,hgShow,HG,loadAircraft,TOUCH,updTouch,pbGround,worldSet,CUST,ACFT,custBuild,custSave,custNormalize,custRegister,custEditOpen,custOpt,BASES,rwyAt,rwyUV,nearBase,baseTick,papiTick,touchRwy,teleport,TPLACES,papi:()=>BASES.map(b=>(b.papi||[]).map(m=>m.material.color.getHex())),FBY,MCAM,RPL,VOX,fbySet,mcamSet,rplStart,rplStop,rplRec,dopUpd,vaporTick,voxTick,dop:()=>DOP,dvol:()=>DVOL,vapor:()=>vapor,boom:()=>boomT,simc(sec){for(let t=0;t<sec;t+=1/60){update(1/60);rplRec(1/60);updCamera(1/60);if(!RPL.on)syncModel(1/60);vaporTick(1/60);dopUpd();voxTick([],1/60)}},K,cockCam,VR,cmChance,updMissiles,ATM,AST,CLOUDS,cloudDepth,fog:()=>scene.fog.density,starOp:()=>starMat.opacity,smkN:()=>{let n=0;for(let i=0;i<SMK.max;i++)if(SMK.life[i]>0)n++;return n},hideCock:v=>{cockScene.visible=!v},skyG:(v,r)=>{SKYG=v;if(r)RAYL=r;applyTOD()},applyTOD2:()=>applyTOD(),wxApply2:()=>wxApply(),atm:()=>({el:+ATM.el.toFixed(1),cover:ATM.cover,rain:ATM.rain,wind:ATM.wind.toArray().map(v=>+v.toFixed(1)),spd:+P.spd.toFixed(1),gs:+(P.gs||0).toFixed(1),inCloud:+ATM.inCloud.toFixed(2)}),sndRender,engSynth,engProfile,SNDC,SPV,ENGV,ML,netAc,propOf:()=>me.hd&&me.hd.prop,CAMO,camOffMove,custScene,custNormalize,cam:()=>({yaw:lookYaw,pitch:lookPitch,view}),ccip,MDEF,ACFT,NEWAC,updBandit,HG,PB,EJ,eject,pbAction,placeCat,placeAir,gPhys,gTol,lockCycle,fireMissile,groundLeft,WR,CAMPAIGN,radar,RS,XR,RADIO,endGame,NET,WORLD,realH,JOY,VR,vrSet,worldGo,joyUI,mpJoin,mpHostStart,damage,AL,MS,DEB,SMK,FIR,ENEMY,explosion,wingCmd,spawnMissile,camera,P,G,S,T,MS,K,IN,startGame,setQ,spawnBandit,selectAircraft,get A(){return A},look(y,p){lookYaw=headYaw=y;lookPitch=headPitch=p;dragging=true},sim(sec,fn){for(let t=0;t<sec;t+=1/60){if(fn)fn(t);update(1/60)}}};
 requestAnimationFrame(frame);
 }
 </script>
