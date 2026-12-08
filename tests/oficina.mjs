@@ -111,6 +111,22 @@ ok.fichaDeOutroEhFiltrada = mp.chaves.join(',') === 'gLim,ports' ;
 ok.aviaoDerivado = mp.derivado === 12 && /models\/f16/.test(mp.arquivoIntacto || '');
 ok.naoMexeNoSeuAviao = mp.baseIntacta && mp.foraDoHangar;
 
+// 10) achar a hélice por geometria (modelo exportado como "Object_7" não diz nada pelo nome)
+const pr = await p.evaluate(() => { const t = __tomcat;
+  const L = [
+    { i: 0, n: 'Object_2', t: 669, c: [0, 1.0, 0], s: [9.0, 1.5, 1.3] },      // fuselagem
+    { i: 1, n: 'Object_3', t: 11, c: [2.5, 2.2, 0], s: [.05, .5, .6] },        // vidrinho na frente
+    { i: 2, n: 'Object_4', t: 269, c: [4.5, 1.2, 0], s: [.25, 3.1, 3.0] },     // HÉLICE
+    { i: 3, n: 'Object_5', t: 2678, c: [-.2, .6, 0], s: [2.5, .4, 11] },       // asas
+    { i: 4, n: 'Object_9', t: 4951, c: [-4, 1.5, 0], s: [1.5, 1.8, 3] },       // cauda
+    { i: 5, n: 'Object_7', t: 3272, c: [1.2, 2.0, 0], s: [1.5, .6, .9] }];     // canopy
+  const b2 = t.CUST.findProp(L);
+  return { achou: b2 && b2.n.n, antiga: t.CUST.findProp([{ i: 0, n: 'x', t: 3 }]) }; });
+ok.achaAHelice = pr.achou === 'Object_4';
+ok.fichaAntigaAvisa = pr.antiga === null;
+ok.botaoDeAcharHelice = await p.evaluate(() => { __tomcat.CUST.open('f16');
+  const b2 = document.querySelector('#ofPec .btn.alt'); return !!b2 && /hélice/i.test(b2.textContent); });
+
 ok.semErros = errs.length === 0;
-console.log(JSON.stringify(ok), JSON.stringify({ ab, mk, hp, nd, gr, fm, rs, jd, mp }).slice(0, 700), errs.slice(0, 3)); await b.close();
+console.log(JSON.stringify(ok), JSON.stringify({ ab, mk, hp, nd, gr, fm, rs, jd, mp, pr }).slice(0, 700), errs.slice(0, 3)); await b.close();
 if (Object.values(ok).every(Boolean)) console.log('OK: Oficina 2.0 passou'); else { console.log('FALHOU'); process.exit(1); }

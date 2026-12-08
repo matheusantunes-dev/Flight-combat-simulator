@@ -470,7 +470,7 @@ body.hginsp #acBar{display:none}
    <div id="ofMod">
     <div class="mprow"><label class="sub">Comprimento real (m) <input id="ofLen" type="number" min="4" max="80" step=".1" style="width:5.5em"></label>
      <label class="sub">Eixo de cima <select id="ofUp"><option value="+y">Y para cima (normal)</option><option value="+z">Z para cima (vem do Blender/CAD)</option></select></label></div>
-    <div class="mprow"><button class="btn alt" id="custRot" type="button">Girar 90°</button><button class="btn alt" id="custFlip" type="button">Inverter nariz</button><button class="btn alt" id="ofLenApply" type="button">Aplicar tamanho</button></div>
+    <div class="mprow"><button class="btn alt" id="custRot" type="button">Girar 90°</button><button class="btn alt" id="custFlip" type="button">Inverter nariz</button><button class="btn alt" id="ofLenApply" type="button">Aplicar tamanho</button><button class="btn alt" id="ofEyeAuto" type="button">Recalcular cabine</button></div>
     <div class="mprow"><label class="sub">Olho: frente/trás (m) <input id="custEx" type="number" step=".05" style="width:5em"></label><label class="sub">altura (m) <input id="custEy" type="number" step=".05" style="width:5em"></label><button class="btn alt" id="custApply" type="button">Aplicar</button></div>
     <div class="mprow"><label class="sub"><input type="checkbox" id="ofAb"> tem pós-combustor (chama atrás)</label><label class="sub">chama: lado <input id="ofFx" type="number" step=".1" style="width:4.5em"></label><label class="sub">altura <input id="ofFy" type="number" step=".1" style="width:4.5em"></label><label class="sub">trás <input id="ofFz" type="number" step=".1" style="width:4.5em"></label><button class="btn alt" id="ofFlApply" type="button">Aplicar chama</button></div>
     <div class="mprow"><label class="sub"><input type="checkbox" id="ofProp"> motor a hélice (gira a hélice e muda a física)</label></div>
@@ -2677,7 +2677,9 @@ function custNormalize(sc,o){const wrap=new THREE.Group();
   let k=M&&M.prop&&M.prop.indexOf(i)>=0?'prop':M&&M.gear&&M.gear.indexOf(i)>=0?'landingOn':M&&M.canopy&&M.canopy.indexOf(i)>=0?'canopy':M&&M.hidden&&M.hidden.indexOf(i)>=0?'hidden':M&&M.airframe&&M.airframe.indexOf(i)>=0?'airframe':null;
   if(!k)k=/prop(eller)?_|propel|h[eé]lice|spinner/i.test(nm)?'prop':/gear|wheel|tire|tyre|roda|landing/i.test(nm+' '+mt)?'landingOn':/glass|canopy|window|vidro|windscreen/i.test(nm+' '+mt)&&[].concat(n.material).every(m=>m&&m.transparent)?'canopy':'airframe';
   const pos=n.geometry&&n.geometry.attributes.position;
-  list.push({i,n:(n.name||'peça '+i).slice(0,40),t:pos?Math.round(pos.count/3):0,g:k});
+  // medida de cada peça (centro e tamanho, nariz em +X): é com isso que a Oficina acha a hélice sozinha
+  const bbn=new THREE.Box3().setFromObject(n),cn=bbn.getCenter(new V3()),sn=bbn.getSize(new V3()),r2=v=>+v.toFixed(2);
+  list.push({i,n:(n.name||'peça '+i).slice(0,40),t:pos?Math.round(pos.count/3):0,g:k,c:[r2(cn.x),r2(cn.y),r2(cn.z)],s:[r2(sn.x),r2(sn.y),r2(sn.z)]});
   const g=grp(k);if(!g.parent)root.add(g);g.attach(n);if(k==='hidden')n.visible=false}
  root.updateMatrixWorld(true);const len=bb.max.x-bb.min.x;
  // medidas para o verificador: onde estão cabine, hélice e trem ao longo do avião
@@ -2749,9 +2751,31 @@ async function custSave(r){delete ACM[r.id];if(HG.models)delete HG.models[r.id];
  const ofSetTag=(r,i,k)=>rebuild(x=>{const N=x.nodes||(x.nodes={prop:[],canopy:[],gear:[],hidden:[],airframe:[]});
    for(const q in N)N[q]=(N[q]||[]).filter(v=>v!==i);(N[k]||(N[k]=[])).push(i);
    if(k==='prop'){x.ov=x.ov||{};x.ov.prop=true}});// marcar hélice já liga o motor a hélice na ficha
+/* Achar a hélice por geometria, não por nome: num modelo exportado como "Object_7" o nome não diz nada.
+   A hélice de um avião de tração é a peça (1) mais à frente, (2) fina no eixo do nariz, (3) com altura e
+   largura parecidas (é um disco) e (4) centrada no meio. É a mesma ideia que um importador usa para achar
+   eixo e pivô: medir, não adivinhar pelo nome. */
+ function ofPropScore(L){if(!L||!L.length||!L[0].c)return null;
+  const cx=L.map(n=>n.c[0]),maxX=Math.max(...cx),minX=Math.min(...cx),H=Math.max(...L.map(n=>n.s[1])),W=Math.max(...L.map(n=>n.s[2]));
+  let best=null;for(const n of L){const [sx,sy,sz]=n.s,[ax,,az]=n.c;
+   const front=(ax-minX)/Math.max(.01,maxX-minX),thin=clamp(1-(sx/Math.max(.01,Math.max(sy,sz)))/.5,0,1),
+    disc=Math.min(sy,sz)/Math.max(.01,Math.max(sy,sz)),ctr=clamp(1-Math.abs(az)/Math.max(.01,W*.18),0,1),
+    big=clamp(Math.max(sy,sz)/Math.max(.01,H)/.45,0,1);
+   const sc=2.2*front+1.5*thin+disc+ctr+big;
+   if(!best||sc>best.sc)best={n,sc,front,thin,disc,ctr,big}}
+  return best}
  function ofNodes(){const r=CUST.recs[CUST.cur],box=$c('ofNodes');if(!box)return;box.textContent='';
-  const L=(r&&r.nodeList)||[];if(!L.length){box.textContent='Abra este avião uma vez no hangar para a Oficina ler as peças.';return}
-  for(const nd of L){const d=document.createElement('div');d.className='ofnode';const b=document.createElement('b');b.textContent=nd.n+' · '+nd.t+' tri';d.appendChild(b);
+  const L=(r&&r.nodeList)||[];
+  {const f=document.createElement('div');f.className='ofipt';
+   const bt=document.createElement('button');bt.className='btn alt';bt.type='button';bt.textContent='🔎 Achar a hélice no modelo';bt.disabled=!L.length;
+   bt.onclick=()=>{const b2=ofPropScore(L);
+    if(!b2)return msg('Esta ficha é antiga e não tem as medidas das peças. Vá em Modelo e clique "Aplicar tamanho" uma vez — aí eu consigo medir.');
+    ofSetTag(r,b2.n.i,'prop');
+    msg('Marquei "'+b2.n.n+'" como hélice: é a peça mais à frente ('+b2.n.c[0].toFixed(2)+' m), fina no eixo do nariz ('+b2.n.s[0].toFixed(2)+' m) e com cara de disco ('+b2.n.s[1].toFixed(1)+'×'+b2.n.s[2].toFixed(1)+' m). Se errou, marque na mão aqui embaixo.')};
+   f.appendChild(bt);const sp=document.createElement('span');sp.className='sub';sp.textContent='mede as peças e marca a da frente, fina e redonda';f.appendChild(sp);box.appendChild(f)}
+  if(!L.length){const e2=document.createElement('p');e2.className='sub';e2.textContent='Este avião ainda não teve as peças lidas: isso só existe em avião importado por link (abra-o uma vez no hangar).';box.appendChild(e2);return}
+  for(const nd of L){const d=document.createElement('div');d.className='ofnode';const b=document.createElement('b');
+   b.textContent=nd.n+' · '+nd.t+' tri'+(nd.c?' · '+nd.c[0].toFixed(1)+' m no eixo · '+nd.s[0].toFixed(2)+'×'+nd.s[1].toFixed(1)+'×'+nd.s[2].toFixed(1)+' m':'');d.appendChild(b);
    const cur=ofTagOf(r,nd);
    for(const [k,lab] of TAGS){const t=document.createElement('button');t.textContent=lab;t.dataset.tag=k;if(cur===k)t.className='on';t.onclick=()=>ofSetTag(r,nd.i,k);d.appendChild(t)}
    d.dataset.oi=nd.i;d.onpointerenter=()=>{d.classList.add('hl');ofHL(nd.i,true)};d.onpointerleave=()=>{d.classList.remove('hl');ofHL(nd.i,false)};
@@ -2840,6 +2864,7 @@ async function custSave(r){delete ACM[r.id];if(HG.models)delete HG.models[r.id];
  $c('ofFbw').onchange=ofDeriv;
  $c('ofLenApply').onclick=()=>rebuild(r=>{r.len=clamp(+$c('ofLen').value||r.len,4,80)});
  $c('ofUp').onchange=()=>rebuild(r=>{r.orient=Object.assign({},r.orient,{up:$c('ofUp').value});r.eyeSet=false});
+ $c('ofEyeAuto').onclick=()=>rebuild(r=>{r.eyeSet=false;if(r.ov)delete r.ov.eye});
  $c('ofProp').onchange=()=>ofApplyOv(r=>{r.ov.prop=$c('ofProp').checked});
  $c('ofFlApply').onclick=()=>ofApplyOv(r=>{r.ov.fl=$c('ofAb').checked?[[+$c('ofFx').value||0,+$c('ofFy').value||0,+$c('ofFz').value||0]]:[]});
  $c('ofAb').onchange=()=>$c('ofFlApply').click();
@@ -3088,7 +3113,7 @@ async function custSave(r){delete ACM[r.id];if(HG.models)delete HG.models[r.id];
   const id='mp~'+base+'~'+h.toString(36);
   if(!ACFT[id]){const A=cp(OFI.base[base]||ACFT[base]);for(const k in o)ovSet(A,k,o[k]);A.mpderived=true;A.name=(A.name||base)+' (ajustado)';ACFT[id]=A}
   return id}
- CUST.ovOf=ofiOvOf;CUST.derive=ofiDerive;CUST.clean=ofiClean;
+ CUST.ovOf=ofiOvOf;CUST.derive=ofiDerive;CUST.clean=ofiClean;CUST.findProp=ofPropScore;
  CUST.code=ofiCode;CUST.json=ofiJsonSync;
  CUST.ofi=OFI;CUST.open=ofiOpenFor;CUST.marks=ofiMarks;CUST.sel=ofiSelect;CUST.scene=ofiScene;CUST.apply=ofiApply;CUST.add=ofiAdd;CUST.del=ofiDel;CUST.stick=ofiStick;CUST.nudge=ofiNudge;CUST.close=ofiClose;CUST.factoryApply=ofiFactoryApply;
  ofiBoot();

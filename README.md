@@ -52,6 +52,7 @@ Como os grandes fazem: no SimplePlanes o ajuste fino de verdade é feito por doi
 ### Abas
 - **Modelo** — comprimento real, eixo de cima, **Girar 90°**, **Inverter nariz**, posição do olho, pós-combustor, motor a hélice.
 - **Peças** — a árvore de peças do modelo: marque o que é fuselagem, vidro, trem, **hélice** (é isso que conserta hélice parada) ou esconder.
+  - **🔎 Achar a hélice no modelo**: num modelo exportado como `Object_7` o nome não diz nada, então a Oficina **mede** as peças e marca a que está mais à frente, é fina no eixo do nariz e tem cara de disco. Cada peça mostra a posição e o tamanho ao lado do nome.
 - **Voo** — ficha técnica completa, presets por época e os números derivados ao vivo (carga de asa, empuxo/peso, estol).
 - **Armas** — armamento com filtro por ano do avião e canhão, com arsenal de WW2 em diante.
 - **Pontos 3D** — *a novidade*: tudo que tem posição vira uma bolinha no avião.
