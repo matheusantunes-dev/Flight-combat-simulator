@@ -168,6 +168,16 @@ body.onfoot #tFire,body.onfoot #tLock,body.onfoot #tWpn,body.onfoot #tCm,body.on
 .tTop .tb,#tSysRow .tb,#tCineRow .tb{position:static;width:auto;min-width:44px;height:38px;padding:0 10px;border-radius:11px;font-size:12.5px}.tTop .tb small{font-size:9.5px;margin-top:0}
 #tSysRow{position:absolute;top:56px;right:calc(10px + var(--sr));display:flex;flex-direction:row;flex-wrap:wrap;justify-content:flex-end;gap:8px;max-width:calc(100vw - 340px);padding:6px;border-radius:14px;background:rgba(5,9,11,.55)}
 #tSysRow .tb{min-width:74px}
+#cust.ofi{background:transparent;pointer-events:none;justify-content:flex-end;align-items:flex-start}
+#cust.ofi .card{pointer-events:auto;max-width:430px;margin:8px;background:rgba(5,9,11,.93);max-height:94vh}
+#cust.ofi #custImp,#cust.ofi #custList,#cust.ofi h3:not(.ofk){display:none}
+.ofipt{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:5px 0}
+.ofilist{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
+.ofilist button{font:600 11px Inter,system-ui,sans-serif;padding:4px 7px;border-radius:8px;border:1px solid #2a3742;background:#121a21;color:#c7d3dc}
+.ofilist button.on{background:#1d4e63;border-color:#3f93b5;color:#eaf6fb}
+#ofiSel{border:1px solid #243140;border-radius:10px;padding:7px;margin:6px 0;background:rgba(10,16,20,.6)}
+@media(max-width:620px){#cust.ofi{align-items:flex-end;justify-content:center}#cust.ofi .card{max-width:100vw;width:100vw;margin:0;max-height:56vh;border-radius:14px 14px 0 0}}
+#ofiSel .xyz input{width:4.6em}#ofiSel b{display:block;margin-bottom:4px}
 #tCineRow{position:absolute;top:104px;right:calc(10px + var(--sr));display:flex;flex-direction:row;flex-wrap:wrap;justify-content:flex-end;gap:8px;max-width:calc(100vw - 340px);padding:6px;border-radius:14px;background:rgba(5,9,11,.55)}#tCineRow .tb{min-width:82px}
 .oftabs{display:flex;gap:6px;margin:10px 0}
 .oftabs button{all:unset;cursor:pointer;padding:6px 12px;border-radius:9px;border:1px solid var(--line);font-size:14px;font-weight:600;color:var(--muted)}
@@ -306,6 +316,7 @@ body.touch #pause .main{order:-1;width:min(300px,100%)}body.touch #pause .keys{w
     <section class="tab" data-tab="opts">
     <div class="lbl">Nome do piloto</div><input id="pname" class="pname" maxlength="16" placeholder="Ex.: Maverick" autocomplete="off">
     <button class="btn alt ctlbtn" id="ctlOpen" type="button">CONTROLES · JOYSTICK · VR · TELA REMOTA</button>
+    <button class="btn alt ctlbtn" id="ofiOpen" type="button">AJUSTAR MODELO (oficina do avião escolhido)</button>
     <div class="chks">
     <label class="chk"><input type="checkbox" id="inv"> Inverter arfagem (W puxa o nariz)</label>
     <label class="chk"><input type="checkbox" id="tch"> Controles de toque na tela</label>
@@ -378,8 +389,8 @@ body.touch #pause .main{order:-1;width:min(300px,100%)}body.touch #pause .keys{w
 
 <div id="mlChip" class="hide" style="position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:30;background:rgba(8,14,20,.78);color:#cfe;border:1px solid rgba(140,220,200,.35);border-radius:14px;padding:5px 12px;font:12px system-ui,sans-serif;pointer-events:none;white-space:nowrap"></div>
 <div id="cust" class="ov hide"><div class="card mpcard">
-  <div class="mph"><h2>Avião por link</h2><button class="x" id="custClose" aria-label="Fechar">✕</button></div>
-  <p class="sub">Cole o link de um modelo do <b>Sketchfab</b> (precisa ser baixável) ou de um arquivo <b>.glb</b>. Ele voa com a física, as armas e o assento do caça que você escolher como base.</p>
+  <div class="mph"><h2 id="custTit">Avião por link</h2><button class="x" id="custClose" aria-label="Fechar">✕</button></div>
+  <div id="custImp"><p class="sub">Cole o link de um modelo do <b>Sketchfab</b> (precisa ser baixável) ou de um arquivo <b>.glb</b>. Ele voa com a física, as armas e o assento do caça que você escolher como base.</p>
   <div class="lbl">Link do modelo</div><input id="custUrl" class="pname" placeholder="https://sketchfab.com/3d-models/...  ou  https://.../aviao.glb" autocomplete="off">
   <div class="lbl">ou um arquivo do seu aparelho</div><input id="custFile" type="file" accept=".glb,.zip,model/gltf-binary">
   <div id="custTokBox"><div class="lbl">Token da API do Sketchfab (só para links do Sketchfab)</div><input id="custTok" class="pname" type="password" placeholder="Sketchfab → Settings → Password &amp; API → API token" autocomplete="off">
@@ -388,9 +399,9 @@ body.touch #pause .main{order:-1;width:min(300px,100%)}body.touch #pause .keys{w
   <div class="mprow"><label class="sub">Nome <input id="custName" class="pname" maxlength="32" placeholder="Ex.: F-35C Lightning II"></label></div>
   <div class="mprow"><label class="sub"><input type="checkbox" id="custGear"> o modelo veio sem trem de pouso (desenhar um)</label></div>
   <div class="mprow"><button class="btn" id="custGo" type="button">Baixar e colocar no hangar</button></div>
-  <p class="sub" id="custMsg"></p>
+  <p class="sub" id="custMsg"></p></div>
   <div id="custEdit" class="hide"><h3>Oficina: <span id="ofName"></span></h3>
-   <div class="oftabs"><button class="on" data-of="mod" type="button">Modelo</button><button data-of="pec" type="button">Peças</button><button data-of="voo" type="button">Voo</button><button data-of="arm" type="button">Armas</button><button data-of="chk" type="button">Verificador <span id="ofBadge"></span></button></div>
+   <div class="oftabs"><button class="on" data-of="mod" type="button">Modelo</button><button data-of="pec" type="button">Peças</button><button data-of="voo" type="button">Voo</button><button data-of="arm" type="button">Armas</button><button data-of="pt" type="button">Pontos 3D</button><button data-of="chk" type="button">Verificador <span id="ofBadge"></span></button></div>
    <div id="ofMod">
     <div class="mprow"><label class="sub">Comprimento real (m) <input id="ofLen" type="number" min="4" max="80" step=".1" style="width:5.5em"></label>
      <label class="sub">Eixo de cima <select id="ofUp"><option value="+y">Y para cima (normal)</option><option value="+z">Z para cima (vem do Blender/CAD)</option></select></label></div>
@@ -415,6 +426,18 @@ body.touch #pause .main{order:-1;width:min(300px,100%)}body.touch #pause .keys{w
     <div class="mprow"><label class="sub">Modelo <select id="ofGunP"></select></label><button class="btn alt" id="ofGunGo" type="button">Usar este</button></div>
     <div id="ofGunF"></div>
     <div class="mprow"><button class="btn alt" id="ofArmApply" type="button">Aplicar armamento</button><button class="btn alt" id="ofArmReset" type="button">Voltar para a base</button></div></div>
+   <div id="ofPt" class="hide">
+    <p class="sub">Toque num ponto <b>no avião</b> (ou escolha na lista) e mexa pelas setas 3D, pelos campos X/Y/Z ou pelas setas do teclado. <b>X</b> é lado, <b>Y</b> é altura, <b>Z</b> é para trás — tudo medido do olho do piloto.</p>
+    <div class="ofipt"><span class="sub">Passo</span><button class="btn alt" data-step=".01" type="button">1 cm</button><button class="btn alt on" data-step=".1" type="button">10 cm</button><button class="btn alt" data-step=".5" type="button">50 cm</button>
+     <button class="btn alt" id="ofiUndo" type="button">↶ Desfazer</button><button class="btn alt" id="ofiRedo" type="button">↷ Refazer</button></div>
+    <div id="ofiList" class="ofilist"></div>
+    <div id="ofiSel"></div>
+    <div class="ofipt"><button class="btn alt" id="ofiAddH" type="button">+ Cabide</button><button class="btn alt" id="ofiAddF" type="button">+ Bocal de chama</button><button class="btn alt" id="ofiAddP" type="button">+ Boca de canhão</button><button class="btn alt" id="ofiAddW" type="button">+ Roda</button></div>
+    <div class="ofipt"><label class="sub">Altura do solo do trem <input id="ofiGy" type="number" step=".05" style="width:5em"></label><button class="btn alt" id="ofiSit" type="button">Assentar no chão</button><button class="btn alt" id="ofiNoGear" type="button">Tirar o trem desenhado</button></div>
+    <div class="ofipt"><button class="btn alt" id="ofiReset" type="button">Voltar este avião ao original</button><span class="sub" id="ofiOv"></span></div>
+    <details><summary class="sub">Modo avançado: ficha crua (igual ao Overload do SimplePlanes)</summary>
+     <textarea id="ofiJson" spellcheck="false" style="width:100%;min-height:110px;font:12px ui-monospace,Menlo,monospace;background:#0b1116;color:#cfe0ea;border:1px solid #243140;border-radius:8px;padding:6px"></textarea>
+     <div class="ofipt"><button class="btn alt" id="ofiJsonGo" type="button">Aplicar ficha crua</button><button class="btn alt" id="ofiCopy" type="button">Copiar código da ficha</button><button class="btn alt" id="ofiPaste" type="button">Colar código</button></div></details></div>
    <div id="ofChk" class="hide"><div id="ofLint" class="sub"></div></div>
    <div class="mprow"><button class="btn" id="ofTest" type="button">Testar agora (voo livre)</button><button class="btn alt" id="ofExp" type="button">Exportar ficha</button><label class="sub">importar ficha <input id="ofImp" type="file" accept=".fcsplane,.json,application/json"></label></div>
   </div>
@@ -1026,7 +1049,7 @@ let A=ACFT.f14;const SLOT=['','','aim9','aim7','aim54','agm','bomb'];
 function nextWpn(){let n=P.wpn;for(let i=0;i<6;i++){n=n%6+1;if(n===1||A.wpn[SLOT[n]])break}P.wpn=n}
 function resetP(){if(typeof pbOff==='function')pbOff();Object.assign(P,{spin:0,spinRec:0,spinT:0,stall:false,ge:0,abandoned:false,wreck:false,parked:false,noCanopy:false,prevState:'',mpDown:false,thr:0,spool:0,ab:0,abLit:0,detent:false,gear:1,gearPos:1,flaps:1,flapsPos:1,sb:0,sbPos:0,hook:0,hookPos:0,sweep:20,sweepAuto:true,sweepMan:20,
  fuel:A.fuel,hp:100,g:1,gmax:1,aoa:0,beta:0,mach:0,kias:0,spd:0,qd:0,state:'cat',prevWh:0,gun:A.gun.n,flr:30,chf:30,wpn:2,lock:null,seek:null,seekLock:false,gload:0,gph:{rfx:0,dv:0,res:1,loc:0,neg:0,warnT:0},trapT:0,launchV:0,alive:true,rwr:0,aSt:.42,bingo:false,flameout:false,mass:28000,thrust:0,rho:1.225,shake:0,smokeT:0});
- P.w.set(0,0,0);P.vel.set(0,0,0);P.stores={};for(const k of['aim9','aim7','aim54','agm','bomb']){const w=A.wpn[k];P.stores[k]=w?[...Array(w.n)].map((_,i)=>{const mesh=A===ACFT.f14?(me.stores[k]||[])[i]:null;if(mesh)mesh.visible=true;return{loaded:true,mesh,i}}):[]}}
+ P.w.set(0,0,0);P.vel.set(0,0,0);P.stores={};for(const k of['aim9','aim7','aim54','agm','bomb']){const w=A.wpn[k];P.stores[k]=w?[...Array(w.n)].map((_,i)=>{const mesh=A===ACFT.f14?(me.stores[k]||[])[i]:((me.hdHard||{})[k]||[])[i]||null;if(mesh)mesh.visible=true;return{loaded:true,mesh,i,slot:k}}):[]}}
 function axes(){P.fwd.set(0,0,-1).applyQuaternion(P.q);P.up.set(0,1,0).applyQuaternion(P.q);P.right.set(1,0,0).applyQuaternion(P.q)}
 const tE=new THREE.Euler();
 function setQ(h,p,r){P.q.setFromEuler(tE.set(p,-h,-r,'YXZ'));axes()}
@@ -1389,9 +1412,10 @@ Object.assign(MODELS,{
  a29:{scale:1.1617,eye:[2.25,1.68],gearH:2.46,fl:[]},
  j11:{scale:.9545,eye:[3.3,0],gearH:3,fl:[[-1.45,-.2,10.8],[1.45,-.2,10.8]],enemyOnly:true,name:'J-11B Flanker',file:'models/j11.glb',sweep:false}});
 for(const [id,m] of Object.entries(MODELS))Object.assign(ACFT[id]||(ACFT[id]={}),m,{soon:false});
-const playable=()=>Object.keys(ACFT).filter(id=>!ACFT[id].soon&&!ACFT[id].enemyOnly);
+const playable=()=>Object.keys(ACFT).filter(id=>!ACFT[id].soon&&!ACFT[id].enemyOnly&&!ACFT[id].mpderived);
 /* ---- bombas: queda balística, guiadas a laser/GPS, explosão em área ---- */
-function dropBomb(w,st,tgt){const d=MDEF[w.m],side=st.i%2?1:-1;const p=tA.copy(P.pos).addScaledVector(P.right,side*1.8).addScaledVector(P.up,-1.6);
+function dropBomb(w,st,tgt){const d=MDEF[w.m],side=st.i%2?1:-1,hp=hardPt(st.slot||(w.m===(A.wpn.bomb||{}).m?'bomb':'agm'),st.i);
+ const p=hp?tA.set(hp[0],hp[1],hp[2]).applyQuaternion(P.q).add(P.pos):tA.copy(P.pos).addScaledVector(P.right,side*1.8).addScaledVector(P.up,-1.6);
  const m=spawnMissile(w.m,'player',p,tB.copy(P.vel).addScaledVector(P.up,-3),d.guide?tgt:null);m.delay=0;m.wname=w.name;if(d.guide==='gps'&&tgt){m.gps=tgt.pos.clone();m.target=null}if(d.guide==='laser')m.laser=tgt;return m}
 function bombStep(m,dt){const d=m.d,rho=1.225*Math.exp(-Math.max(m.pos.y,0)/8500);let spd=m.vel.length();const dir=tA.copy(m.vel).divideScalar(Math.max(spd,1));
  let aim=null;if(d.guide==='gps'&&m.gps)aim=m.gps;else if(d.guide==='laser'&&m.laser&&m.laser.alive&&P.lock===m.laser&&P.state==='fly')aim=m.laser.pos;
@@ -1425,7 +1449,7 @@ function fireMissile(){
  if(tgt&&d.ag&&tgt.kind!=='ground'){say('RIO: '+w.name+' é ar-solo. Trave um alvo no chão ou no mar.','a');return}
  if(tgt&&!d.ag&&tgt.kind==='ground'){say('RIO: Esse míssil é ar-ar. Para o chão use '+(A.wpn.agm?'a arma 5 ('+A.wpn.agm.name+')':'')+(A.wpn.agm&&A.wpn.bomb?' ou ':'')+(A.wpn.bomb?'a 6 ('+A.wpn.bomb.name+')':'')+(A.gun.n?', ou o canhão.':'.'),'a');return}
  if(!S.inf){st.loaded=false;if(st.mesh)st.mesh.visible=false}
- const side=st.i%2?1:-1,p=st.mesh?tA.copy(st.mesh.position).add(BODY_OFF).applyQuaternion(P.q).add(P.pos):tA.set(side*2.6,-1.1,1.5).applyQuaternion(P.q).add(P.pos),v=tB.copy(P.vel).addScaledVector(d.ir?P.fwd:P.up,d.ir?6:-9);
+ const side=st.i%2?1:-1,hp=hardPt(slot,st.i),p=hp?tA.set(hp[0],hp[1],hp[2]).applyQuaternion(P.q).add(P.pos):st.mesh?tA.copy(st.mesh.position).add(BODY_OFF).applyQuaternion(P.q).add(P.pos):tA.set(side*2.6,-1.1,1.5).applyQuaternion(P.q).add(P.pos),v=tB.copy(P.vel).addScaledVector(d.ir?P.fwd:P.up,d.ir?6:-9);
  const m=spawnMissile(w.m,'player',p,v,tgt);m.delay=d.ir?0:.35;m.wname=w.name;
  say((d.ag?'Rifle! ':d.ir?'Fox 2! ':d.arh?'Fox 3! ':'Fox 1! ')+w.name+(tgt?'':' sem trava (míssil burro)'),'',d.voice);whoosh(.6)}
 function lockCycle(){if(G.mode!=='play'||P.state==='dead')return;if(!P.contacts.length){say('RIO: Radar limpo, nada para travar.');return}
@@ -1443,8 +1467,12 @@ function cmChance(m,tg,kind){const base=S.diff==='easy'?.62:.45,los=tA2.subVecto
  if(kind==='flare'){const abHot=(tg.ab||0)>.05?.3:1,idle=(tg.thr??1)<.75?1.25:1,tail=clamp(tA.copy(tg.vel).normalize().dot(los),0,1),aspect=1-.35*tail;return clamp(base*abHot*idle*aspect*(1-(IRCCM[m.type]||0)),.02,.95)}
  const beam=1-Math.abs(tA.copy(tg.vel).normalize().dot(los));return clamp(base*(.15+1.2*beam*beam)*(m.d.arh?.85:1),.02,.95)}
 function makeCM(kind,pos,vel,up){const f={kind,pos:pos.clone().addScaledVector(up,-2),vel:vel.clone().multiplyScalar(.75).addScaledVector(up,-25).add(tC.set(rnd(-8,8),rnd(-8,8),rnd(-8,8))),life:kind==='flare'?4.5:3,alive:true};FL.push(f);return f}
+/* de onde sai o tiro e o míssil: ponto da ficha (editável na Oficina) ou o palpite antigo */
+const hardPt=(sl,i)=>{const H=(A.hard||{})[sl];return H&&H.length?H[i%H.length]:null};
+let gunPi=0;
 function updGun(dt){firing=fireHeld&&P.wpn===1&&P.state==='fly'&&P.gun>0;if(!firing){gunAcc=0;return}gunAcc+=dt*A.gun.rate;
- while(gunAcc>=1&&P.gun>0){gunAcc--;if(!S.inf)P.gun--;const o=tA.copy(P.pos).addScaledVector(P.fwd,3).addScaledVector(P.right,-.9).addScaledVector(P.up,-1);
+ while(gunAcc>=1&&P.gun>0){gunAcc--;if(!S.inf)P.gun--;const pt=(A.ports||[])[gunPi++%Math.max(1,(A.ports||[]).length)];
+  const o=pt?tA.set(pt[0],pt[1],pt[2]).applyQuaternion(P.q).add(P.pos):tA.copy(P.pos).addScaledVector(P.fwd,3).addScaledVector(P.right,-.9).addScaledVector(P.up,-1);
   shoot(o,P.vel,P.fwd,A.gun.v,0,.004)}
  P.shake=Math.max(P.shake,.35);if(P.gun===0)say('Canhão vazio. Winchester!','a','Winchester')}
 const segD=(p,a,b)=>{tA.subVectors(b,a);const l=tA.lengthSq();let t=l>0?tB.subVectors(p,a).dot(tA)/l:0;t=clamp(t,0,1);return tC.copy(a).addScaledVector(tA,t).distanceTo(p)};
@@ -2489,6 +2517,13 @@ function procGear(pg){const out=[],leg=new THREE.MeshStandardMaterial({color:0x8
   const st=new THREE.CylinderGeometry(.035,.035,L*.8,6);st.rotateZ(.35);st.translate(x-.18,y0+L*.55,z);out.push([st,leg]);
   for(let i=0;i<n;i++){const dz=n>1?(i-.5)*(wd+.06):0,t=new THREE.CylinderGeometry(r,r,wd,20);t.rotateX(Math.PI/2);t.translate(x,y0,z+dz);out.push([t,tire]);const h=new THREE.CylinderGeometry(r*.55,r*.55,wd+.02,12);h.rotateX(Math.PI/2);h.translate(x,y0,z+dz);out.push([h,hub])}}
  return out}
+/* arma pendurada no cabide: míssil/bomba genérico, tamanho pelo peso. Espaço do CORPO: nariz para -Z */
+function storeGhost(w,md){const L=clamp((md&&md.kg||w&&w.kg||100)/90+1.5,1.1,4.4),R=clamp(L*.07,.08,.2);
+ const g=new THREE.Group(),mt=new THREE.MeshStandardMaterial({color:(md&&md.ir)?0xd8dee2:0xbdc6cc,roughness:.6,metalness:.25});
+ const c=new THREE.Mesh(new THREE.CylinderGeometry(R,R,L,10),mt);c.rotation.x=Math.PI/2;g.add(c);
+ const n=new THREE.Mesh(new THREE.ConeGeometry(R,R*3.2,10),mt);n.rotation.x=-Math.PI/2;n.position.z=-(L/2+R*1.6);g.add(n);
+ for(const a of [0,Math.PI/2]){const f=new THREE.Mesh(new THREE.BoxGeometry(R*4.2,.02,L*.22),mt);f.position.z=L*.36;f.rotation.z=a;g.add(f)}
+ const py=new THREE.Mesh(new THREE.BoxGeometry(.1,.34,L*.3),mt);py.position.y=R+.17;g.add(py);g.position.y=-R-.34;return g}
 function prepHD(sc,id){const ac=ACFT[id],w=new THREE.Group();sc.scale.setScalar(ac.scale);w.add(sc);const R={id,body:[],wl:[],wr:[],gOn:[],gOff:[],cock:[],glass:[],prop:[]};
  // gcut: modelo com o trem baixado fundido na fuselagem; triângulos abaixo de y dentro das caixas [x0,x1,|z|min,|z|max] viram trem (recolhe em voo)
  const gc=ac.gcut,inG=gc?(x,y,z)=>y<gc.y&&gc.b.some(([x0,x1,z0,z1])=>x>x0&&x<x1&&Math.abs(z)>=z0&&Math.abs(z)<z1)?1:0:null;
@@ -2602,10 +2637,10 @@ async function custBuild(r){// mede e preenche escala, olho, trem e chama
  r.scale=+scale.toPrecision(5);if(!r.eyeSet)r.eye=gs.eye;const lift=r.drawGear?1.35:0;r.pgear=r.drawGear?{gy:-lift,w:[[r.eye[0]-.05*r.len,0,.1,.3,.18],[r.eye[0]-.32*r.len,-1.3,.15,.4,.24],[r.eye[0]-.32*r.len,1.3,.15,.4,.24]]}:null;
  r.gearH=+(r.eye[1]+lift).toFixed(2);r.fl=b&&b.prop?[]:[[0,+(gs.h*.35-r.eye[1]).toFixed(2),+(r.eye[0]-gs.tail+.3).toFixed(2)]];return r}
 const custMeta=()=>{try{return JSON.parse(localStorage.getItem('fcs-cust')||'[]')}catch(e){return[]}};
-const custMetaSave=()=>{try{localStorage.setItem('fcs-cust',JSON.stringify(Object.values(CUST.recs).map(r=>{const o=Object.assign({},r);delete o.buf;return o})))}catch(e){}};
+const custMetaSave=()=>{try{localStorage.setItem('fcs-cust',JSON.stringify(Object.values(CUST.recs).filter(r=>!r.factory).map(r=>{const o=Object.assign({},r);delete o.buf;return o})))}catch(e){}};
 // registra na hora (síncrono) a partir do localStorage; o arquivo 3D vem do IndexedDB só quando o avião é carregado
 function custBoot(){for(const r of custMeta()){CUST.recs[r.id]=r;custRegister(r)}if(!ACFT[S.ac])S.ac='f14';custListUI()}
-function custListUI(){const L=document.getElementById('custList');if(!L)return;const ids=Object.keys(CUST.recs);L.textContent=ids.length?'':'Nenhum ainda.';
+function custListUI(){const L=document.getElementById('custList');if(!L)return;const ids=Object.keys(CUST.recs).filter(i=>!CUST.recs[i].factory);L.textContent=ids.length?'':'Nenhum ainda.';
  for(const id of ids){const r=CUST.recs[id],d=document.createElement('div');d.textContent=r.name+' · '+r.credit;const e=document.createElement('button');e.className='btn alt';e.textContent='Ajustar';e.onclick=()=>custEditOpen(id);
   const x=document.createElement('button');x.className='btn alt';x.textContent='Apagar';x.onclick=async()=>{await custTx('readwrite',st=>st.delete(id)).catch(()=>{});delete CUST.recs[id];custMetaSave();delete ACFT[id];delete ACM[id];const b=document.querySelector('[data-k=ac] button[data-v="'+id+'"]');if(b)b.remove();if(S.ac===id){S.ac='f14';saveCfg()}custListUI();syncMenu()};d.append(e,x);L.appendChild(d)}}
 function custEditOpen(id){CUST.cur=id;const r=CUST.recs[id];document.getElementById('custEdit').classList.remove('hide');document.getElementById('custEx').value=r.eye[0];document.getElementById('custEy').value=r.eye[1];
@@ -2641,7 +2676,7 @@ async function custSave(r){delete ACM[r.id];if(HG.models)delete HG.models[r.id];
   gen5:{n:'5ª geração (classe F-22/F-35)',era:2010,v:{prop:false,empty:14000,fuel:8200,mil:116000,ab:80000,S:78,span:13.6,vne:800,gLim:9,fbw:true,roll:4.6,CLa:4.2,aSt:.52,cd0:.016,k:.08,wave:1.1,ram:.5}}};
  const HLM=new THREE.MeshBasicMaterial({color:0xffb547}),TAGS=[['airframe','fuselagem'],['canopy','vidro'],['gear','trem'],['prop','hélice'],['hidden','esconder']];
  const ofTab=k=>{for(const b of document.querySelectorAll('.oftabs [data-of]'))b.classList.toggle('on',b.dataset.of===k);
-  for(const [id,kk] of [['ofMod','mod'],['ofPec','pec'],['ofVoo','voo'],['ofArm','arm'],['ofChk','chk']])$c(id).classList.toggle('hide',kk!==k)};
+  for(const [id,kk] of [['ofMod','mod'],['ofPec','pec'],['ofVoo','voo'],['ofArm','arm'],['ofPt','pt'],['ofChk','chk']])$c(id).classList.toggle('hide',kk!==k)};
  for(const b of document.querySelectorAll('.oftabs [data-of]'))b.onclick=()=>ofTab(b.dataset.of);
  const ofHL=(i,on)=>{const m=HG&&HG.cur;if(!m)return;m.traverse(n=>{if(!n.isMesh||n.userData.oi!==i)return;
    if(on){if(!n.userData.om)n.userData.om=n.material;n.material=HLM}else if(n.userData.om){n.material=n.userData.om;delete n.userData.om}})};
@@ -2669,8 +2704,8 @@ async function custSave(r){delete ACM[r.id];if(HG.models)delete HG.models[r.id];
    const c=WCAT.find(x=>x.s===sl&&x.m===w.m&&x.n===w.name)||WCAT.find(x=>x.s===sl&&x.m===w.m);
    if(c&&c.e>era+2)out.push({s:'a',k:'epoca',t:lab+': '+w.name+' entrou em serviço em '+c.e+', e o avião é de '+era+'.',f:'Tirar',
     fn:()=>ofApplyOv(x=>{const ww=Object.assign({},ACFT[x.id].wpn);ww[sl]=null;x.ov.wpn=ww})})}
-  if(r.len<5||r.len>80)out.push({s:'a',k:'escala',t:'Comprimento de '+r.len+' m: confira. Caça de verdade tem de 9 a 23 m.'});
-  if(!(r.nodeList||[]).length)out.push({s:'i',k:'pecas',t:'Abra o avião no hangar uma vez para a Oficina ler as peças.'});
+  if(!r.factory&&(r.len<5||r.len>80))out.push({s:'a',k:'escala',t:'Comprimento de '+r.len+' m: confira. Caça de verdade tem de 9 a 23 m.'});
+  if(!r.factory&&!(r.nodeList||[]).length)out.push({s:'i',k:'pecas',t:'Abra o avião no hangar uma vez para a Oficina ler as peças.'});
   const box=$c('ofLint');if(box){box.textContent=out.length?'':'Nada esquisito encontrado. 👍';
    for(const o of out){const d2=document.createElement('div');d2.className='oflint '+o.s;const sp=document.createElement('span');sp.textContent=(o.s==='e'?'⛔ ':o.s==='a'?'⚠️ ':'ℹ️ ')+o.t;d2.appendChild(sp);
     if(o.f){const b=document.createElement('button');b.textContent=o.f;b.onclick=o.fn;d2.appendChild(b)}box.appendChild(d2)}}
@@ -2756,6 +2791,242 @@ async function custSave(r){delete ACM[r.id];if(HG.models)delete HG.models[r.id];
   try{const j=JSON.parse(await f.text()),sp=j.spec||j;if(!sp||typeof sp!=='object')throw new Error('esse arquivo não é uma ficha');
    for(const k of ['len','orient','nodes','ov','eye','eyeSet','gearH','fl','pgear'])if(sp[k]!==undefined)r[k]=sp[k];
    await rebuild(()=>{});msg('Ficha importada para "'+r.name+'".')}catch(err){msg('⚠️ '+(err.message||err))}finally{e.target.value=''}};
+ /* ================= Oficina 2.0 · "Ajustar modelo": pontos em 3D =================
+    Pesquisa antes de fazer: no SimplePlanes o ajuste fino de verdade é feito por dois mods que
+    viraram padrão — Fine Tuner (posição precisa, multi-edição) e Overload (editar o atributo cru).
+    No KSP existe o Precise Editor justamente porque o editor padrão não mostra posição nem ângulo:
+    ele dá valor exato, passo para incrementar e PILHA DE DESFAZER. O Studio (BrickLink) ensina o
+    resto: seta de eixo para arrastar e seta do teclado para nudge com passo do grid. Copiei os três.
+    O gizmo é nosso de propósito: o TransformControls do three não vem em versão não-módulo nesta
+    revisão (os arquivos examples/js foram descontinuados) e brigaria com o toque e com a órbita.
+    Espaços: chama/cabide/boca de canhão ficam em espaço do CORPO (x lado, y altura, z PARA TRÁS,
+    origem no olho do piloto); olho e trem ficam em espaço do MODELO (x nariz, y cima, z lateral). */
+ const OFI={live:false,sel:null,marks:[],grp:null,undo:[],redo:[],step:.1,drag:null,base:{}},
+  OFI_C={eye:0x7fe3ff,fl:0xff8a3d,hard:0xffe14d,port:0xff5a5a,wheel:0x8ad7a0},OFI_KEY='fcs-ofi',
+  ofiRay=new THREE.Raycaster(),cp=o=>JSON.parse(JSON.stringify(o)),
+  ofiA=()=>ACFT[CUST.cur]||{},ofiR=()=>CUST.recs[CUST.cur],
+  m2b=(A,x,y,z)=>new V3((z||0)-(A.eye[2]||0),y-A.eye[1],A.eye[0]-x),
+  b2m=(A,p)=>[+(A.eye[0]-p.z).toFixed(3),+(p.y+A.eye[1]).toFixed(3),+(p.x+(A.eye[2]||0)).toFixed(3)],
+  ofiSame=(a,b)=>!!a&&!!b&&a.k===b.k&&a.i===b.i&&a.sl===b.sl,
+  r3=v=>+(+v).toFixed(3);
+ /* --- aviões de fábrica também têm ficha: o override fica no aparelho e dá para voltar ao original --- */
+ const ofiAll=()=>{try{return JSON.parse(localStorage.getItem(OFI_KEY)||'{}')}catch(e){return{}}};
+ function ofiFactoryApply(id,ov){const A=ACFT[id];if(!A)return;if(!OFI.base[id])OFI.base[id]=cp(A);
+  const B=OFI.base[id];for(const k of Object.keys(A))if(!(k in B))delete A[k];
+  for(const k in B)A[k]=(B[k]&&typeof B[k]==='object')?cp(B[k]):B[k];
+  for(const k in (ov||{}))ovSet(A,k,ov[k]);
+  delete ACM[id];if(HG.models)delete HG.models[id];if(HG.prom)delete HG.prom[id]}
+ function ofiFactorySave(r){const all=ofiAll();all[r.id]={ov:r.ov};try{localStorage.setItem(OFI_KEY,JSON.stringify(all))}catch(e){}ofiFactoryApply(r.id,r.ov)}
+ function ofiBoot(){const all=ofiAll();for(const id in all)if(ACFT[id]&&!ACFT[id].custom)ofiFactoryApply(id,all[id].ov)}
+ /* --- ficha: aplicar, recarregar o modelo, desfazer --- */
+ async function ofiApply(fn){const r=ofiR();if(!r)return;r.ov=r.ov||{};fn(r);
+  if(r.factory)ofiFactorySave(r);else await custSave(r);
+  ofiReload()}
+ function ofiReload(){const id=CUST.cur;if(!id)return;delete ACM[id];if(HG.models)delete HG.models[id];if(HG.prom)delete HG.prom[id];
+  if(OFI.grp&&OFI.grp.parent)OFI.grp.parent.remove(OFI.grp);OFI.grp=null;
+  if(typeof hgShow==='function')hgShow(id);ofSync();setTimeout(()=>{ofiScene();ofiFields()},200)}
+ const ofiSnapshot=()=>{const r=ofiR();return r?JSON.stringify({ov:r.ov||{},eye:r.eye}):null};
+ function ofiPush(){const s0=ofiSnapshot();if(!s0)return;OFI.undo.push(s0);if(OFI.undo.length>50)OFI.undo.shift();OFI.redo.length=0}
+ function ofiRestore(st){const r=ofiR();if(!r||!st)return;const o=JSON.parse(st);r.ov=o.ov||{};if(o.eye)r.eye=o.eye;
+  if(r.factory)ofiFactorySave(r);else custSave(r);ofiReload()}
+ /* --- marcadores: tudo que tem posição na ficha --- */
+ function ofiMarks(){const A=ofiA(),out=[];if(!A.eye)return out;
+  out.push({k:'eye',i:0,lab:'Cabine (olho do piloto)',p:new V3(0,0,0)});
+  (A.fl||[]).forEach((f,i)=>out.push({k:'fl',i,lab:'Chama do pós-combustor '+(i+1),p:new V3(f[0],f[1],f[2])}));
+  for(const [sl,lab] of WSLOT)((A.hard||{})[sl]||[]).forEach((h,i)=>out.push({k:'hard',sl,i,lab:lab+' · cabide '+(i+1),p:new V3(h[0],h[1],h[2])}));
+  (A.ports||[]).forEach((g,i)=>out.push({k:'port',i,lab:'Boca de canhão '+(i+1),p:new V3(g[0],g[1],g[2])}));
+  const pg=A.pgear;if(pg&&pg.w)pg.w.forEach((w,i)=>out.push({k:'wheel',i,lab:i?'Roda '+(i+1):'Roda do nariz',p:m2b(A,w[0],pg.gy+(w[3]||.34),w[1]),w}));
+  return out}
+ function ofiGizmo(sc,noY){const g=new THREE.Group();
+  const arrow=(col,dir,ax)=>{const mt=new THREE.MeshBasicMaterial({color:col,depthTest:false});
+   const q=new THREE.Group(),sh=new THREE.Mesh(new THREE.CylinderGeometry(.03*sc,.03*sc,1.1*sc,6),mt),co=new THREE.Mesh(new THREE.ConeGeometry(.12*sc,.42*sc,8),mt);
+   sh.position.y=.55*sc;co.position.y=1.26*sc;q.add(sh,co);q.quaternion.setFromUnitVectors(new V3(0,1,0),dir);
+   q.traverse(n=>{if(n.isMesh){n.userData.gz=ax;n.renderOrder=8}});g.add(q)};
+  arrow(0xff5566,new V3(1,0,0),'x');if(!noY)arrow(0x66ff88,new V3(0,1,0),'y');arrow(0x66aaff,new V3(0,0,1),'z');return g}
+ function ofiScene(){if(!OFI.live)return;const h=HG.cur&&HG.cur.userData.hd;if(!h)return;
+  if(!OFI.grp){OFI.grp=new THREE.Group();OFI.grp.name='ofi-marks'}
+  if(OFI.grp.parent!==h.g)h.g.add(OFI.grp);
+  while(OFI.grp.children.length)OFI.grp.remove(OFI.grp.children[0]);
+  OFI.marks=ofiMarks();const sc=clamp((HG.cur.userData.size||18)/22,.5,2.2);
+  for(const mk of OFI.marks){const g=new THREE.Group();g.position.copy(mk.p);
+   const d=new THREE.Mesh(new THREE.SphereGeometry(.2*sc,10,8),new THREE.MeshBasicMaterial({color:OFI_C[mk.k],depthTest:false}));
+   d.renderOrder=7;d.userData.ofi=mk;g.add(d);mk.dot=d;
+   if(mk.k==='hard'){const w=(ofiA().wpn||{})[mk.sl];if(w&&MDEF[w.m])g.add(storeGhost(w,MDEF[w.m]))}
+   if(ofiSame(mk,OFI.sel)){OFI.sel=mk;g.add(ofiGizmo(sc,mk.k==='wheel'))}
+   OFI.grp.add(g);mk.g=g}
+  ofiList()}
+ /* --- escolher ponto, arrastar pela seta, nudge pelo teclado --- */
+ function ofiSelect(mk){OFI.sel=mk;ofiScene();ofiFields()}
+ const ofiNDC=ev=>{const el=renderer.domElement,rc=el.getBoundingClientRect();
+  return new THREE.Vector2(((ev.clientX-rc.left)/rc.width)*2-1,-((ev.clientY-rc.top)/rc.height)*2+1)};
+ function ofiHit(ev){if(!OFI.grp)return null;ofiRay.setFromCamera(ofiNDC(ev),camera);
+  const h=ofiRay.intersectObjects(OFI.grp.children,true).filter(x=>x.object.userData.gz||x.object.userData.ofi);
+  return h.length?h[0].object:null}
+ function ofiDragStart(ev,ax){const mk=OFI.sel;if(!mk||!mk.g)return;
+  const el=renderer.domElement,rc=el.getBoundingClientRect(),wp=mk.g.getWorldPosition(new V3()),
+   wd=new V3(ax==='x'?1:0,ax==='y'?1:0,ax==='z'?1:0).applyQuaternion(mk.g.getWorldQuaternion(new THREE.Quaternion())).normalize(),
+   prj=v=>{const t=v.clone().project(camera);return{x:(t.x*.5+.5)*rc.width,y:(-t.y*.5+.5)*rc.height}},
+   a=prj(wp),b=prj(wp.clone().add(wd)),sd={x:b.x-a.x,y:b.y-a.y};
+  OFI.drag={ax,sx:ev.clientX,sy:ev.clientY,sd,l2:(sd.x*sd.x+sd.y*sd.y)||1e-6,p0:mk.p.clone(),mk};
+  try{el.setPointerCapture(ev.pointerId)}catch(_){}}
+ function ofiNudge(ax,s){const mk=OFI.sel;if(!mk)return;ofiPush();mk.p[ax]=r3(mk.p[ax]+s*OFI.step);if(mk.g)mk.g.position.copy(mk.p);ofiWrite(mk)}
+ /* --- gravar o ponto no campo certo da ficha --- */
+ function ofiWrite(mk){const A=ofiA(),p=mk.p;
+  if(mk.k==='fl')return ofiApply(x=>{const fl=(A.fl||[]).map(q=>q.slice());fl[mk.i]=[r3(p.x),r3(p.y),r3(p.z)];x.ov.fl=fl});
+  if(mk.k==='hard')return ofiApply(x=>{const H={};for(const [sl] of WSLOT)if((A.hard||{})[sl])H[sl]=A.hard[sl].map(q=>q.slice());
+   (H[mk.sl]=H[mk.sl]||[])[mk.i]=[r3(p.x),r3(p.y),r3(p.z)];x.ov.hard=H});
+  if(mk.k==='port')return ofiApply(x=>{const G=(A.ports||[]).map(q=>q.slice());G[mk.i]=[r3(p.x),r3(p.y),r3(p.z)];x.ov.ports=G});
+  if(mk.k==='wheel')return ofiApply(x=>{const pg=cp(A.pgear||{gy:-1.35,w:[]}),m=b2m(A,p);
+   const w=(pg.w[mk.i]||[0,0,.1,.34,.22,1]).slice();w[0]=m[0];w[1]=m[2];pg.w[mk.i]=w;x.ov.pgear=pg});
+  if(mk.k==='eye')return ofiApply(x=>{const m=b2m(A,p);x.ov.eye=[m[0],m[1],m[2]||0];x.eye=x.ov.eye.slice();x.eyeSet=true});}
+ /* --- encostar na superfície: raio de cima para baixo na malha do avião (como "snap to surface") --- */
+ function ofiStick(){const mk=OFI.sel,h=HG.cur&&HG.cur.userData.hd;if(!mk||!h||!mk.g)return msg('Escolha um ponto primeiro.');
+  const objs=[];for(const c of h.g.children){if(c===OFI.grp)continue;c.traverse(n=>{if(n.isMesh&&n.visible)objs.push(n)})}
+  const wp=mk.g.getWorldPosition(new V3()),R=new THREE.Raycaster(wp.clone().add(new V3(0,7,0)),new V3(0,-1,0));R.far=18;
+  const hit=R.intersectObjects(objs,false)[0];if(!hit)return msg('Não achei superfície acima desse ponto — aproxime o ponto do avião primeiro.');
+  const lp=h.g.worldToLocal(hit.point.clone());ofiPush();mk.p.y=r3(lp.y-.12);mk.g.position.copy(mk.p);ofiWrite(mk);msg('Ponto encostado na fuselagem.')}
+ /* --- lista e painel do ponto escolhido --- */
+ function ofiList(){const box=$c('ofiList');if(!box)return;box.textContent='';
+  for(const mk of OFI.marks){const b=document.createElement('button');b.textContent=mk.lab;if(ofiSame(mk,OFI.sel))b.className='on';
+   b.onclick=()=>ofiSelect(mk);box.appendChild(b)}}
+ function ofiNum(lab,val,st,on){const l=document.createElement('label');l.className='sub';l.textContent=lab+' ';
+  const i=document.createElement('input');i.type='number';i.step=st;i.value=val;i.style.width='4.6em';i.onchange=()=>on(+i.value||0);l.appendChild(i);return l}
+ function ofiBtn(txt,on){const b=document.createElement('button');b.className='btn alt';b.type='button';b.textContent=txt;b.onclick=on;return b}
+ function ofiFields(){const box=$c('ofiSel');if(!box)return;box.textContent='';const mk=OFI.sel,A=ofiA();
+  const gy=$c('ofiGy');if(gy&&A.pgear)gy.value=A.pgear.gy;
+  const ov=$c('ofiOv'),r0=ofiR();if(ov)ov.textContent=r0?('ajustes seus nesta ficha: '+(Object.keys(r0.ov||{}).join(', ')||'nenhum')):'';
+  ofiJsonSync();
+  if(!mk){const s=document.createElement('span');s.className='sub';s.textContent='Nenhum ponto escolhido: toque numa bolinha colorida no avião ou escolha na lista.';box.appendChild(s);return}
+  const t=document.createElement('b');t.textContent=mk.lab;box.appendChild(t);
+  const row=document.createElement('div');row.className='ofipt xyz';
+  for(const [ax,lab] of [['x','X lado'],['y','Y altura'],['z','Z trás']]){
+   if(mk.k==='wheel'&&ax==='y')continue;
+   const l=document.createElement('label');l.className='sub';l.textContent=lab+' ';
+   l.appendChild(ofiBtn('−',()=>ofiNudge(ax,-1)));
+   const i=document.createElement('input');i.type='number';i.step=OFI.step;i.value=(+mk.p[ax]).toFixed(2);i.style.width='4.6em';
+   i.onchange=()=>{ofiPush();mk.p[ax]=+i.value||0;if(mk.g)mk.g.position.copy(mk.p);ofiWrite(mk)};
+   l.appendChild(i);l.appendChild(ofiBtn('+',()=>ofiNudge(ax,1)));row.appendChild(l)}
+  box.appendChild(row);
+  if(mk.k==='wheel'){const w=(A.pgear.w[mk.i]||[]),r2=document.createElement('div');r2.className='ofipt';
+   const setW=(j,v)=>ofiApply(x=>{const pg=cp(A.pgear);pg.w[mk.i]=(pg.w[mk.i]||[0,0,.1,.34,.22,1]).slice();pg.w[mk.i][j]=v;x.ov.pgear=pg});
+   r2.appendChild(ofiNum('Topo da perna',w[2]!=null?w[2]:.1,.05,v=>setW(2,v)));
+   r2.appendChild(ofiNum('Raio do pneu',w[3]||.34,.02,v=>setW(3,v)));
+   r2.appendChild(ofiNum('Largura',w[4]||.22,.02,v=>setW(4,v)));
+   r2.appendChild(ofiNum('Nº de pneus',w[5]||1,1,v=>setW(5,Math.max(1,Math.min(4,v|0)))));box.appendChild(r2)}
+  if(mk.k==='hard'){const r2=document.createElement('div');r2.className='ofipt',l=document.createElement('label');
+   l.className='sub';l.textContent='Estação ';const se=document.createElement('select');
+   for(const [sl,lab] of WSLOT){const o=document.createElement('option');o.value=sl;o.textContent=lab;if(sl===mk.sl)o.selected=true;se.appendChild(o)}
+   se.onchange=()=>ofiApply(x=>{const H={};for(const [sl] of WSLOT)if((A.hard||{})[sl])H[sl]=A.hard[sl].map(q=>q.slice());
+    H[mk.sl].splice(mk.i,1);if(!H[mk.sl].length)delete H[mk.sl];(H[se.value]=H[se.value]||[]).push([r3(mk.p.x),r3(mk.p.y),r3(mk.p.z)]);x.ov.hard=H});
+   l.appendChild(se);r2.appendChild(l);
+   const w=(A.wpn||{})[mk.sl];const s=document.createElement('span');s.className='sub';
+   s.textContent=w?' leva '+w.name+' ('+((A.hard||{})[mk.sl]||[]).length+' de '+w.n+' cabides)':' ⚠️ essa estação está vazia na aba Armas';r2.appendChild(s);box.appendChild(r2)}
+  const act=document.createElement('div');act.className='ofipt';
+  act.appendChild(ofiBtn('Encostar na fuselagem',ofiStick));
+  if(mk.k!=='eye'){
+   act.appendChild(ofiBtn('Espelhar no outro lado',()=>{ofiPush();ofiAdd(mk.k,mk.sl,new V3(-mk.p.x,mk.p.y,mk.p.z),mk)}));
+   act.appendChild(ofiBtn('Duplicar',()=>{ofiPush();ofiAdd(mk.k,mk.sl,new V3(mk.p.x,mk.p.y,mk.p.z+.6),mk)}));
+   act.appendChild(ofiBtn('Apagar',()=>{ofiPush();ofiDel(mk)}))}
+  box.appendChild(act)}
+ /* --- adicionar, duplicar e apagar pontos --- */
+ function ofiAdd(k,sl,p,src){const A=ofiA();
+  if(k==='fl')return ofiApply(x=>{const fl=(A.fl||[]).map(q=>q.slice());fl.push([r3(p.x),r3(p.y),r3(p.z)]);x.ov.fl=fl});
+  if(k==='port')return ofiApply(x=>{const G=(A.ports||[]).map(q=>q.slice());G.push([r3(p.x),r3(p.y),r3(p.z)]);x.ov.ports=G});
+  if(k==='hard')return ofiApply(x=>{const H={};for(const [s2] of WSLOT)if((A.hard||{})[s2])H[s2]=A.hard[s2].map(q=>q.slice());
+   (H[sl]=H[sl]||[]).push([r3(p.x),r3(p.y),r3(p.z)]);x.ov.hard=H});
+  if(k==='wheel')return ofiApply(x=>{const pg=cp(A.pgear||{gy:-1.35,w:[]}),m=b2m(A,p),s=(src&&src.w)||[0,0,.1,.34,.22,1];
+   pg.w.push([m[0],m[2],s[2],s[3],s[4],s[5]||1]);x.ov.pgear=pg})}
+ function ofiDel(mk){const A=ofiA();OFI.sel=null;
+  if(mk.k==='fl')return ofiApply(x=>{const fl=(A.fl||[]).map(q=>q.slice());fl.splice(mk.i,1);x.ov.fl=fl});
+  if(mk.k==='port')return ofiApply(x=>{const G=(A.ports||[]).map(q=>q.slice());G.splice(mk.i,1);x.ov.ports=G});
+  if(mk.k==='hard')return ofiApply(x=>{const H={};for(const [s2] of WSLOT)if((A.hard||{})[s2])H[s2]=A.hard[s2].map(q=>q.slice());
+   H[mk.sl].splice(mk.i,1);if(!H[mk.sl].length)delete H[mk.sl];x.ov.hard=H});
+  if(mk.k==='wheel')return ofiApply(x=>{const pg=cp(A.pgear);pg.w.splice(mk.i,1);x.ov.pgear=pg.w.length?pg:null})}
+ /* --- abrir a Oficina para qualquer avião, inclusive os de fábrica --- */
+ function ofiOpenFor(id){id=id||S.ac;const A=ACFT[id];if(!A)return;
+  if(!CUST.recs[id]){const st=ofiAll()[id]||{};
+   CUST.recs[id]={id,name:A.name,base:id,factory:true,len:0,eye:(A.eye||[6,1]).slice(),ov:st.ov||{},nodeList:[],nodes:null,diag:{},specV:2,credit:A.credit||''};
+   if(st.ov)ofiFactoryApply(id,st.ov)}
+  CUST.cur=id;const el=$c('cust');el.classList.add('ofi');el.classList.remove('hide');$c('custEdit').classList.remove('hide');
+  const f=!!CUST.recs[id].factory;for(const b of ['custRot','custFlip','ofLenApply','ofUp'])if($c(b))$c(b).disabled=f;
+  OFI.live=true;OFI.sel=null;OFI.grp=null;
+  if($c('custTit'))$c('custTit').textContent='Ajustar modelo · '+A.name;
+  if(typeof hgInspect==='function')hgInspect(true);
+  if(typeof hgShow==='function')hgShow(id);ofTab('pt');ofSync();ofiFields();
+  setTimeout(()=>{ofiScene();ofiFields()},300);
+  msg(f?'Oficina do '+A.name+'. É um avião de fábrica: o ajuste fica só no seu aparelho e "Voltar para a base" desfaz.':'')}
+ const ofiClose=()=>{$c('cust').classList.add('hide');$c('cust').classList.remove('ofi');OFI.live=false;OFI.sel=null;if(typeof hgInspect==='function')hgInspect(false);if($c('custTit'))$c('custTit').textContent='Avião por link';
+  if(OFI.grp&&OFI.grp.parent)OFI.grp.parent.remove(OFI.grp);OFI.grp=null};
+ if($c('ofiOpen'))$c('ofiOpen').onclick=()=>ofiOpenFor(S.ac);
+ $c('custClose').onclick=ofiClose;
+ $c('custOpen').onclick=()=>{$c('cust').classList.remove('hide','ofi');OFI.live=false;custListUI()};
+ {const old=custEditOpen;custEditOpen=id=>{old(id);ofiOpenFor(id)}}
+ /* --- passo, desfazer, adicionar, trem --- */
+ for(const b of document.querySelectorAll('#ofPt [data-step]'))b.onclick=()=>{OFI.step=+b.dataset.step;
+  for(const q of document.querySelectorAll('#ofPt [data-step]'))q.classList.toggle('on',q===b);ofiFields()};
+ $c('ofiUndo').onclick=()=>{const st=OFI.undo.pop();if(!st)return msg('Nada para desfazer.');OFI.redo.push(ofiSnapshot());ofiRestore(st)};
+ $c('ofiRedo').onclick=()=>{const st=OFI.redo.pop();if(!st)return msg('Nada para refazer.');OFI.undo.push(ofiSnapshot());ofiRestore(st)};
+ $c('ofiAddF').onclick=()=>{const A=ofiA();ofiPush();ofiAdd('fl',null,new V3(0,-.4,(A.eye[0]||6)*2.2))};
+ $c('ofiAddP').onclick=()=>{ofiPush();ofiAdd('port',null,new V3(-.9,-.6,-2.5))};
+ $c('ofiAddW').onclick=()=>{const A=ofiA();ofiPush();ofiAdd('wheel',null,m2b(A,(A.eye[0]||6)-1,(A.pgear?A.pgear.gy:-1.35)+.34,1.4))};
+ $c('ofiAddH').onclick=()=>{const A=ofiA(),sl=(WSLOT.find(([s])=>(A.wpn||{})[s])||['aim9'])[0],n=((A.hard||{})[sl]||[]).length;
+  ofiPush();ofiAdd('hard',sl,new V3(n%2?2.2:-2.2,-.9,1.2))};
+ $c('ofiGy').onchange=()=>{const A=ofiA();if(!A.pgear)return msg('Esse avião não tem trem desenhado (use "+ Roda").');
+  ofiPush();ofiApply(x=>{const pg=cp(A.pgear);pg.gy=+$c('ofiGy').value||0;x.ov.pgear=pg})};
+ $c('ofiSit').onclick=()=>{const A=ofiA();if(!A.pgear)return msg('Esse avião não tem trem desenhado.');
+  ofiPush();ofiApply(x=>{x.ov.gearH=+((A.eye[1]||1)-Math.min(0,A.pgear.gy)).toFixed(2);x.gearH=x.ov.gearH})};
+ $c('ofiNoGear').onclick=()=>{ofiPush();ofiApply(x=>{x.ov.pgear=null})};
+ $c('ofiReset').onclick=()=>{const r=ofiR();if(!r)return;ofiPush();r.ov={};delete r.eyeSet;
+  if(r.factory){const all=ofiAll();delete all[r.id];try{localStorage.setItem(OFI_KEY,JSON.stringify(all))}catch(e){}ofiFactoryApply(r.id,{})}else custSave(r);
+  OFI.sel=null;ofiReload();msg('Avião de volta ao original.')};
+ /* --- ponteiro no modelo: escolher e arrastar, antes da órbita do hangar --- */
+ {const mn=document.getElementById('menu');
+  mn.addEventListener('pointerdown',ev=>{if(!OFI.live||ev.target.closest('button,input,select,.card'))return;
+   const o=ofiHit(ev);if(!o)return;
+   if(o.userData.gz){ofiPush();ofiDragStart(ev,o.userData.gz)}else if(o.userData.ofi)ofiSelect(o.userData.ofi);
+   ev.stopPropagation();ev.preventDefault()},true);
+  mn.addEventListener('pointermove',ev=>{const d=OFI.drag;if(!d)return;
+   const t=((ev.clientX-d.sx)*d.sd.x+(ev.clientY-d.sy)*d.sd.y)/d.l2,v=Math.round(t/OFI.step)*OFI.step,p=d.p0.clone();
+   p[d.ax]=r3(p[d.ax]+v);d.mk.p.copy(p);if(d.mk.g)d.mk.g.position.copy(p);
+   const i=$c('ofiSel');if(i)for(const inp of i.querySelectorAll('input'))inp.blur();
+   ev.stopPropagation();ev.preventDefault()},true);
+  const up=ev=>{const d=OFI.drag;if(!d)return;OFI.drag=null;ofiWrite(d.mk)};
+  mn.addEventListener('pointerup',up,true);mn.addEventListener('pointercancel',up,true);}
+ document.addEventListener('keydown',ev=>{if(!OFI.live||!OFI.sel||/INPUT|SELECT|TEXTAREA/.test(ev.target.tagName))return;
+  const K2={ArrowLeft:['x',-1],ArrowRight:['x',1],ArrowUp:['z',-1],ArrowDown:['z',1],PageUp:['y',1],PageDown:['y',-1]}[ev.code||ev.key];
+  if(!K2)return;ofiNudge(K2[0],K2[1]*(ev.shiftKey?5:1));ev.preventDefault()});
+ setInterval(()=>{if(!OFI.live)return;const h=HG.cur&&HG.cur.userData.hd;if(h&&(!OFI.grp||OFI.grp.parent!==h.g))ofiScene()},600);
+ /* --- ficha crua (o "Overload" do SimplePlanes) e código de compartilhar --- */
+ const ofiJsonSync=()=>{const r=ofiR(),t=$c('ofiJson');if(r&&t&&document.activeElement!==t)t.value=JSON.stringify(r.ov||{},null,1)};
+ $c('ofiJsonGo').onclick=()=>{const r=ofiR();if(!r)return;
+  try{const o=JSON.parse($c('ofiJson').value);if(!o||typeof o!=='object'||Array.isArray(o))throw new Error('a ficha tem que ser um objeto { }');
+   ofiPush();ofiApply(x=>{x.ov=o;if(o.eye)x.eye=o.eye.slice()});msg('Ficha crua aplicada.')}catch(e){msg('⚠️ '+(e.message||e))}};
+ const ofiCode=()=>{const r=ofiR();return r?'FCS1:'+btoa(unescape(encodeURIComponent(JSON.stringify({n:r.name,b:r.base,ov:r.ov||{}})))):''};
+ $c('ofiCopy').onclick=()=>{const c=ofiCode();if(!c)return;
+  (navigator.clipboard?navigator.clipboard.writeText(c):Promise.reject()).then(()=>msg('Código copiado: cole em outro aparelho pelo "Colar código".'),()=>{$c('ofiJson').value=c;msg('Copie o texto da caixa acima.')})};
+ $c('ofiPaste').onclick=async()=>{const r=ofiR();if(!r)return;let c='';
+  try{c=await navigator.clipboard.readText()}catch(e){c=$c('ofiJson').value.trim()}
+  try{if(!/^FCS1:/.test(c))throw new Error('isso não é um código de ficha (começa com FCS1:)');
+   const o=JSON.parse(decodeURIComponent(escape(atob(c.slice(5)))));ofiPush();
+   ofiApply(x=>{x.ov=o.ov||{};if(o.ov&&o.ov.eye)x.eye=o.ov.eye.slice()});msg('Ficha "'+(o.n||'?')+'" aplicada neste avião.')}catch(e){msg('⚠️ '+(e.message||e))}};
+ /* --- a ficha viaja na sala: o outro piloto vê seu avião ajustado ---
+    Só campos conhecidos passam (ficha de outro jogador é entrada não confiável) e eles viram um
+    avião DERIVADO com id próprio: o seu ACFT nunca é tocado pelo ajuste de outra pessoa. */
+ const OFI_SAFE=['eye','fl','pgear','hard','ports','gearH','prop','era','wpn','gun','empty','fuel','mil','ab','vne','gLim','roll','S','span','CLa','aSt','cd0','k','wave','ram','fbw'];
+ function ofiClean(ov){const o={};if(!ov||typeof ov!=='object')return o;
+  for(const k of OFI_SAFE){const v=ov[k];if(v===undefined||typeof v==='function')continue;
+   let j;try{j=JSON.stringify(v)}catch(e){continue}if(!j||j.length>1400)continue;o[k]=JSON.parse(j)}
+  return JSON.stringify(o).length>3500?{}:o}
+ const ofiOvOf=id=>ofiClean(((ofiAll()[id]||{}).ov)||((CUST.recs[id]||{}).factory?CUST.recs[id].ov:null));
+ function ofiDerive(base,ov){if(!ACFT[base]||ACFT[base].custom)return null;const o=ofiClean(ov),j=JSON.stringify(o);
+  if(j.length<3)return null;let h=0;for(let i=0;i<j.length;i++)h=(h*31+j.charCodeAt(i))>>>0;
+  const id='mp~'+base+'~'+h.toString(36);
+  if(!ACFT[id]){const A=cp(OFI.base[base]||ACFT[base]);for(const k in o)ovSet(A,k,o[k]);A.mpderived=true;A.name=(A.name||base)+' (ajustado)';ACFT[id]=A}
+  return id}
+ CUST.ovOf=ofiOvOf;CUST.derive=ofiDerive;CUST.clean=ofiClean;
+ CUST.code=ofiCode;CUST.json=ofiJsonSync;
+ CUST.ofi=OFI;CUST.open=ofiOpenFor;CUST.marks=ofiMarks;CUST.sel=ofiSelect;CUST.scene=ofiScene;CUST.apply=ofiApply;CUST.add=ofiAdd;CUST.del=ofiDel;CUST.stick=ofiStick;CUST.nudge=ofiNudge;CUST.close=ofiClose;CUST.factoryApply=ofiFactoryApply;
+ ofiBoot();
  custBoot()})();
 // Câmera do cockpit ajustável em qualquer avião (como o "mover a cabeça" do DCS / câmera customizada do MSFS):
 // só move a cabeça do piloto (o modelo de fora, a física e o trem não mudam). Passo de 2,5 cm; salvo por avião.
@@ -2773,6 +3044,9 @@ function setupPlayer(id){A=ACFT[id];AID=id;GEAR_H=A.gearH;const R=ACM[id];
  HD.ok=!!R;me.b.visible=!R;for(const c of cock.children)c.visible=!R;if(!R)return;
  me.hd=makeHD(R,true);me.g.add(me.hd.g);
  me.hdFl=A.fl.map(p=>{const f=new THREE.Mesh(new THREE.CylinderGeometry(.05,.55,4,12,1,true),flameMat);f.rotation.x=Math.PI/2;f.position.set(...p);me.hd.g.add(f);return f});
+ me.hdHard={};for(const sl in (A.hard||{})){const w=(A.wpn||{})[sl];if(!w)continue;
+  me.hdHard[sl]=(A.hard[sl]||[]).map(h=>{const g=storeGhost(w,MDEF[w.m]);g.position.set(h[0],h[1],h[2]);me.hd.g.add(g);return g})}
+ for(const sl in me.hdHard){const L=(P.stores||{})[sl];if(L)L.forEach((st,i)=>{if(!st.mesh&&me.hdHard[sl][i]){st.mesh=me.hdHard[sl][i];st.mesh.visible=st.loaded}})}
  COCK.hd=makeHD(R,true);cock.add(COCK.hd.g);CAMO.id=id;camOffApply();
  if(A.panel){const cg=new THREE.Mesh(new THREE.PlaneGeometry(.17,.16),new THREE.MeshBasicMaterial({color:0x9fffc8,transparent:true,opacity:.05,depthWrite:false}));cg.position.set(0,-.02,-.468);cg.rotation.x=-.12;
   const pf=new THREE.Mesh(new THREE.PlaneGeometry(.58,.29),new THREE.MeshBasicMaterial({map:panelTex,toneMapped:false}));pf.position.set(0,-.285,-.535);pf.rotation.x=-.172;cock.add(cg,pf);cockExtra.push(cg,pf)}}
@@ -3029,7 +3303,7 @@ async function mpJoin(code,asHost){code=(code||'').toUpperCase().replace(/[^A-Z0
 async function mpLeave(silent){if(!NET.on)return;mpSend('bye');clearInterval(NET.helloI);try{await NET.tr.leave()}catch(e){}NET.tr=null;NET.on=false;NET.match=false;
  for(const r of NET.R.values())mpRemoveRemote(r);NET.R.clear();NET.peers.clear();for(const a of NET.audio.values())a.remove();NET.audio.clear();if(NET.voice){for(const t of NET.voice.getTracks())t.stop();NET.voice=null}
  try{history.replaceState(null,'',location.pathname)}catch(e){}if(!silent)mpStatus('Você saiu da sala.');mpLobbyUI()}
-function mpHello(to){if(!NET.on)return;mpSend('hello',{pid:myPid(),name:mpName(),ac:netAc(),host:NET.host,mode:NET.mode,match:NET.match,cfg:NET.host?NET.cfg:undefined,teams:NET.host?Object.fromEntries(NET.teams):undefined},to)}
+function mpHello(to){if(!NET.on)return;mpSend('hello',{pid:myPid(),name:mpName(),ac:netAc(),ov:(CUST.ovOf?CUST.ovOf(netAc()):null)||undefined,host:NET.host,mode:NET.mode,match:NET.match,cfg:NET.host?NET.cfg:undefined,teams:NET.host?Object.fromEntries(NET.teams):undefined},to)}
 function mpStatus(t){const e=mpq('mpst');if(e)e.textContent=t}
 function mpLobbyUI(){const inRoom=NET.on;mpq('mpJoinBox').classList.toggle('hide',inRoom);mpq('mpRoom').classList.toggle('hide',!inRoom);if(!inRoom)return;
  mpq('mpCode').textContent=NET.code;const L=mpq('mpList');L.textContent='';const list=[{id:NET.me,name:mpName(),ac:netAc(),host:NET.host,me:true},...[...NET.peers.entries()].map(([id,p])=>Object.assign({id},p))];
@@ -3107,7 +3381,8 @@ function mpBackToRoom(){const ag=mpq('again');ag.textContent='Voar de novo';ag.o
 function mpRemote(id){let r=NET.R.get(id);if(r)return r;const p=NET.peers.get(id)||{name:'Piloto',ac:'f14'};
  r={id,kind:'remote',name:p.name,tname:p.name,ac:p.ac,pos:new V3(),vel:new V3(),q:new Q4(),np:new V3(),nq:new Q4(),t:0,alive:true,dying:false,hp:1,mesh:new THREE.Group(),dot:new THREE.Sprite(isEnemy(id)?dotMat:allyDot),enemy:isEnemy(id),team:teamOf(id),gm:[],upS:new V3(0,1,0),loaded:false};
  r.dot.scale.set(.006,.006,1);scene.add(r.mesh,r.dot);NET.R.set(id,r);
- loadAircraft(p.ac).then(R=>{if(!NET.R.has(id))return;let m;if(R){const h=makeHD(R,false);h.gear(false);m=h.g;r.hd=h}else m=buildF14().g;r.mesh.add(m);r.loaded=true});
+ const acid=(p.ov&&CUST.derive&&CUST.derive(p.ac,p.ov))||p.ac;r.acid=acid;
+ loadAircraft(acid).then(R=>{if(!NET.R.has(id))return;let m;if(R){const h=makeHD(R,false);h.gear(false);m=h.g;r.hd=h}else m=buildF14().g;r.mesh.add(m);r.loaded=true});
  if(r.enemy)T.push(r);return r}
 function mpRemoveRemote(r){scene.remove(r.mesh,r.dot);for(const g of r.gm)scene.remove(g);const i=T.indexOf(r);if(i>=0)T.splice(i,1);r.alive=false}
 function mpRemoteState(id,d){const r=mpRemote(id);const en=isEnemy(id);if(en!==r.enemy){r.enemy=en;r.dot.material=en?dotMat:allyDot;if(!en){const i=T.indexOf(r);if(i>=0)T.splice(i,1);if(P.lock===r)P.lock=null}}r.np.fromArray(d.p);r.nq.fromArray(d.q);r.vel.fromArray(d.v);r.t=performance.now();r.ab=d.ab;r.hp=d.hp;
@@ -3424,7 +3699,7 @@ async function teleport(name,lat,lon){if(G.mode!=='play')return false;say('Telep
 (function tpUI(){const box=document.getElementById('tpList');if(!box)return;
  for(const [n,la,lo] of TPLACES){const b=document.createElement('button');b.className='btn alt';b.textContent=n;
   b.onclick=()=>{setPause(false);teleport(n,la,lo)};box.appendChild(b)}})();
-window.__tomcat={get GEAR_H(){return GEAR_H},TOUCH,updTouch,pbGround,worldSet,CUST,ACFT,custBuild,custSave,custNormalize,custRegister,custEditOpen,custOpt,BASES,rwyAt,rwyUV,nearBase,baseTick,papiTick,touchRwy,teleport,TPLACES,papi:()=>BASES.map(b=>(b.papi||[]).map(m=>m.material.color.getHex())),FBY,MCAM,RPL,VOX,fbySet,mcamSet,rplStart,rplStop,rplRec,dopUpd,vaporTick,voxTick,dop:()=>DOP,dvol:()=>DVOL,vapor:()=>vapor,boom:()=>boomT,simc(sec){for(let t=0;t<sec;t+=1/60){update(1/60);rplRec(1/60);updCamera(1/60);if(!RPL.on)syncModel(1/60);vaporTick(1/60);dopUpd();voxTick([],1/60)}},K,cockCam,VR,cmChance,updMissiles,ATM,AST,CLOUDS,cloudDepth,fog:()=>scene.fog.density,starOp:()=>starMat.opacity,smkN:()=>{let n=0;for(let i=0;i<SMK.max;i++)if(SMK.life[i]>0)n++;return n},hideCock:v=>{cockScene.visible=!v},skyG:(v,r)=>{SKYG=v;if(r)RAYL=r;applyTOD()},applyTOD2:()=>applyTOD(),wxApply2:()=>wxApply(),atm:()=>({el:+ATM.el.toFixed(1),cover:ATM.cover,rain:ATM.rain,wind:ATM.wind.toArray().map(v=>+v.toFixed(1)),spd:+P.spd.toFixed(1),gs:+(P.gs||0).toFixed(1),inCloud:+ATM.inCloud.toFixed(2)}),sndRender,engSynth,engProfile,SNDC,SPV,ENGV,ML,netAc,propOf:()=>me.hd&&me.hd.prop,CAMO,camOffMove,custScene,custNormalize,cam:()=>({yaw:lookYaw,pitch:lookPitch,view}),ccip,MDEF,ACFT,NEWAC,updBandit,HG,PB,EJ,eject,pbAction,placeCat,placeAir,gPhys,gTol,lockCycle,fireMissile,groundLeft,WR,CAMPAIGN,radar,RS,XR,RADIO,endGame,NET,WORLD,realH,JOY,VR,vrSet,worldGo,joyUI,mpJoin,mpHostStart,damage,AL,MS,DEB,SMK,FIR,ENEMY,explosion,wingCmd,spawnMissile,camera,P,G,S,T,MS,K,IN,startGame,setQ,spawnBandit,selectAircraft,get A(){return A},look(y,p){lookYaw=headYaw=y;lookPitch=headPitch=p;dragging=true},sim(sec,fn){for(let t=0;t<sec;t+=1/60){if(fn)fn(t);update(1/60)}}};
+window.__tomcat={get GEAR_H(){return GEAR_H},playable,TOUCH,updTouch,pbGround,worldSet,CUST,ACFT,custBuild,custSave,custNormalize,custRegister,custEditOpen,custOpt,BASES,rwyAt,rwyUV,nearBase,baseTick,papiTick,touchRwy,teleport,TPLACES,papi:()=>BASES.map(b=>(b.papi||[]).map(m=>m.material.color.getHex())),FBY,MCAM,RPL,VOX,fbySet,mcamSet,rplStart,rplStop,rplRec,dopUpd,vaporTick,voxTick,dop:()=>DOP,dvol:()=>DVOL,vapor:()=>vapor,boom:()=>boomT,simc(sec){for(let t=0;t<sec;t+=1/60){update(1/60);rplRec(1/60);updCamera(1/60);if(!RPL.on)syncModel(1/60);vaporTick(1/60);dopUpd();voxTick([],1/60)}},K,cockCam,VR,cmChance,updMissiles,ATM,AST,CLOUDS,cloudDepth,fog:()=>scene.fog.density,starOp:()=>starMat.opacity,smkN:()=>{let n=0;for(let i=0;i<SMK.max;i++)if(SMK.life[i]>0)n++;return n},hideCock:v=>{cockScene.visible=!v},skyG:(v,r)=>{SKYG=v;if(r)RAYL=r;applyTOD()},applyTOD2:()=>applyTOD(),wxApply2:()=>wxApply(),atm:()=>({el:+ATM.el.toFixed(1),cover:ATM.cover,rain:ATM.rain,wind:ATM.wind.toArray().map(v=>+v.toFixed(1)),spd:+P.spd.toFixed(1),gs:+(P.gs||0).toFixed(1),inCloud:+ATM.inCloud.toFixed(2)}),sndRender,engSynth,engProfile,SNDC,SPV,ENGV,ML,netAc,propOf:()=>me.hd&&me.hd.prop,CAMO,camOffMove,custScene,custNormalize,cam:()=>({yaw:lookYaw,pitch:lookPitch,view}),ccip,MDEF,ACFT,NEWAC,updBandit,HG,PB,EJ,eject,pbAction,placeCat,placeAir,gPhys,gTol,lockCycle,fireMissile,groundLeft,WR,CAMPAIGN,radar,RS,XR,RADIO,endGame,NET,WORLD,realH,JOY,VR,vrSet,worldGo,joyUI,mpJoin,mpHostStart,damage,AL,MS,DEB,SMK,FIR,ENEMY,explosion,wingCmd,spawnMissile,camera,P,G,S,T,MS,K,IN,startGame,setQ,spawnBandit,selectAircraft,get A(){return A},look(y,p){lookYaw=headYaw=y;lookPitch=headPitch=p;dragging=true},sim(sec,fn){for(let t=0;t<sec;t+=1/60){if(fn)fn(t);update(1/60)}}};
 requestAnimationFrame(frame);
 }
 </script>

@@ -33,6 +33,38 @@ O que a Oficina **não** faz: montar avião por peças (o modelo vem pronto de f
 - **Terreno com textura procedural:** em vez de multiplicar a geometria (caro no celular), o relevo ganha ruído em três escalas no shader, e a faixa de areia do litoral agora é uma transição suave em vez de blocos.
 - **Bases escolhem o próprio sítio:** cada pista procura em volta o trecho mais plano e baixo que caiba nela inteira, com semente fixa (todo mundo da sala vê a base no mesmo lugar).
 
+## Ajustar modelo (a Oficina)
+
+**Menu → Ajustes → AJUSTAR MODELO.** Abre para o avião escolhido no hangar — importado **ou de fábrica**. Num avião de fábrica o ajuste fica só no seu aparelho, e "Voltar este avião ao original" desfaz tudo.
+
+Como os grandes fazem: no SimplePlanes o ajuste fino de verdade é feito por dois mods que viraram padrão — o **Fine Tuner** (posição precisa) e o **Overload** (editar o atributo cru). No KSP existe o **Precise Editor** porque o editor padrão não mostra posição nem ângulo: ele dá valor exato, passo para incrementar e **pilha de desfazer**. O **Studio** da BrickLink ensina o resto: seta de eixo para arrastar e seta do teclado para nudge. A Oficina tem os três.
+
+### Abas
+- **Modelo** — comprimento real, eixo de cima, **Girar 90°**, **Inverter nariz**, posição do olho, pós-combustor, motor a hélice.
+- **Peças** — a árvore de peças do modelo: marque o que é fuselagem, vidro, trem, **hélice** (é isso que conserta hélice parada) ou esconder.
+- **Voo** — ficha técnica completa, presets por época e os números derivados ao vivo (carga de asa, empuxo/peso, estol).
+- **Armas** — armamento com filtro por ano do avião e canhão, com arsenal de WW2 em diante.
+- **Pontos 3D** — *a novidade*: tudo que tem posição vira uma bolinha no avião.
+- **Verificador** — avisos com botão de conserto (nariz invertido, chama fora do corpo, arma fora de época…).
+
+### Pontos 3D
+Toque na bolinha no avião (ou escolha na lista) e mexa por **setas 3D**, pelos campos **X/Y/Z** ou pelas **setas do teclado** (PageUp/PageDown sobe e desce; Shift anda 5 passos). Passo de 1 cm, 10 cm ou 50 cm. **X é lado, Y é altura, Z é para trás** — tudo medido do olho do piloto.
+
+| Ponto | O que muda no jogo |
+|---|---|
+| **Cabine** | de onde você vê, e o centro de todas as outras medidas |
+| **Chama do pós-combustor** | de onde sai o fogo (dá para ter vários bocais, ou nenhum) |
+| **Cabide** | **de onde o míssil/bomba sai** — e o armamento fica **pendurado e visível** no avião |
+| **Boca de canhão** | de onde sai o traçante |
+| **Roda** | trem desenhado pelo jogo: posição, topo da perna, raio, largura e nº de pneus |
+
+Ainda: **Encostar na fuselagem** (joga o ponto na superfície por raio), **Espelhar no outro lado**, **Duplicar**, **Apagar**, **Assentar no chão** (acerta a altura do trem) e **Desfazer/Refazer** com 50 passos.
+
+### Compartilhar
+- **Exportar/importar ficha** `.fcsplane` e **código FCS1:** para colar em outro aparelho.
+- **Modo avançado:** a ficha crua em JSON, no espírito do Overload.
+- **No multiplayer a ficha viaja:** os outros pilotos veem seu avião ajustado. A ficha de outra pessoa passa por filtro (só campos conhecidos) e vira um **avião derivado** — o seu nunca é tocado. Avião importado por link não viaja, porque o outro não tem o arquivo 3D.
+
 ## Bases em terra, pouso na pista e teleporte
 
 - **Duas bases aéreas** nas ilhas (SBIG e SBNO), com sítio escolhido automaticamente no terreno mais plano. A pista é um platô plano na **cota natural do terreno** (a borda é misturada com o terreno, sem penhasco), com eixo tracejado, cabeceiras pintadas e luzes de borda.
