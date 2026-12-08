@@ -215,6 +215,61 @@ body.touch #pause .main{order:-1;width:min(300px,100%)}body.touch #pause .keys{w
 @media (max-height:520px) and (min-width:600px){#menu .main{display:grid;grid-template-columns:minmax(0,1fr) 190px;column-gap:14px;align-items:start}#menu .main>*{grid-column:1}
  #menu .goBar{grid-column:2;grid-row:1 / span 30;position:sticky;top:0;margin:0;padding:10px;border:1px solid var(--line);border-radius:12px;align-self:start}#menu .goRow{grid-template-columns:1fr}#menu .goRow #go{min-height:88px;font-size:24px}#menu #selLine{white-space:normal;font-size:12px;line-height:1.35}#menu .hang button>span{display:none}#menu .hang button b{font-size:15px}#menu .tabs{top:-14px}}
 @media(max-width:460px){h1{font-size:40px}.brand svg{width:56px;height:56px}.brand .sub{font-size:14px}.chks{grid-template-columns:1fr}.row2{grid-template-columns:1fr}.stats b{font-size:24px}}
+
+/* ================= layout limpo: o avião é o herói (estilo SimplePlanes) =================
+   Princípio copiado do menu do SimplePlanes e dos seletores de loadout: fundo escuro liso, pouca
+   moldura, um acento só, tipografia grande, e a cena 3D ocupando a tela. A lista de aviões sai da
+   coluna e vira uma TIRA horizontal embaixo — cabe mais avião, lê-se melhor e o caça fica à mostra. */
+#menu{background:linear-gradient(90deg,rgba(5,8,10,.88) 0%,rgba(5,8,10,.5) 36%,rgba(5,8,10,0) 64%)}
+#menu>.card.main{width:min(376px,calc(100vw - 20px));position:fixed;left:clamp(10px,2.2vw,26px);top:clamp(10px,2.2vw,26px);margin:0;
+ max-height:calc(100vh - 220px);overflow:auto;padding:16px 18px;background:rgba(7,11,13,.86);border-color:rgba(255,255,255,.07);border-radius:16px}
+#menu>.card.main .brand{gap:10px;margin-bottom:12px;align-items:center}
+#menu>.card.main .brand svg{width:34px;height:34px}
+#menu>.card.main h1{font-size:25px;letter-spacing:.02em;line-height:1}
+#menu>.card.main .brand .sub{font-size:10.5px;letter-spacing:.04em}
+#menu .tabs{position:static;background:none;border:0;border-bottom:1px solid rgba(255,255,255,.08);border-radius:0;padding:0;margin:0 0 10px;gap:2px}
+#menu .tabs button{font-size:12px;letter-spacing:.09em;text-transform:uppercase;padding:9px 4px;border-radius:0;border-bottom:2px solid transparent}
+#menu .tabs button.on{background:none!important;color:var(--acc);border-bottom-color:var(--acc)}
+#menu .card.main .lbl{text-transform:uppercase;letter-spacing:.1em;font-size:10px}
+/* tira de aviões + ação, fixas embaixo */
+#acBar{position:fixed;left:0;right:0;bottom:0;z-index:4;display:grid;gap:0 14px;
+ grid-template-columns:1fr minmax(236px,300px);grid-template-areas:"head go" "strip go";
+ padding:10px clamp(10px,2.2vw,26px) calc(10px + env(safe-area-inset-bottom,0px));
+ background:linear-gradient(180deg,rgba(5,8,10,0),rgba(5,8,10,.8) 36%,rgba(5,8,10,.96))}
+#acBar .acHead{grid-area:head;display:flex;align-items:center;min-height:22px}
+#acBar .acHead .lbl{text-transform:uppercase;letter-spacing:.12em;font-size:10px;margin:0;display:flex;align-items:center;gap:8px;width:100%}
+#acBar .acStrip{grid-area:strip;display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;padding:4px 2px 6px;scrollbar-width:thin;scroll-snap-type:x proximity}
+#acBar .acGo{grid-area:go;display:flex;align-items:flex-end}
+#acBar .opts.hang{display:flex!important;gap:8px;margin:0;grid-template-columns:none!important}
+#acBar .opts.hang button{flex:0 0 auto;width:186px;min-height:60px;padding:8px 10px;border-radius:12px;scroll-snap-align:start;
+ background:rgba(13,19,22,.92);border:1px solid rgba(255,255,255,.08);text-align:left;transition:border-color .12s,background .12s}
+#acBar .opts.hang button:hover{border-color:rgba(255,255,255,.22)}
+#acBar .opts.hang button.on{border-color:var(--acc);background:rgba(26,54,40,.95)}
+#acBar .opts.hang button b{font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0}
+#acBar .opts.hang button span{font-size:10.5px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#acBar .goBar{position:static!important;margin:0!important;padding:0!important;background:none!important;border:0!important;width:100%}
+#acBar #selLine{font-size:11px;margin:0 0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.85}
+.hgpanel{bottom:calc(132px + env(safe-area-inset-bottom,0px))}
+body.hginsp #acBar{display:none}
+@media(max-width:900px){
+ #menu{background:linear-gradient(180deg,rgba(5,8,10,.92) 0%,rgba(5,8,10,.4) 44%,rgba(5,8,10,.8) 100%)}
+ #menu>.card.main{position:static;margin:10px auto 0;width:calc(100vw - 20px);max-height:min(42vh,420px)}
+ #acBar{grid-template-columns:1fr;grid-template-areas:"head" "strip" "go";gap:0}
+ #acBar .opts.hang button{width:152px;min-height:54px}
+ .hgpanel{display:none!important}}
+#menu .playExtra{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.07)}
+#menu .playExtra .btn{flex:1 1 46%;width:auto;min-height:0;margin:0;padding:9px 10px;font-size:12px;font-weight:600;line-height:1.2;border-radius:10px}
+#menu .playExtra .sub{flex:1 1 100%;margin:0}
+#menu .opts.mis button{padding:9px 11px}
+#menu .opts.mis button b{font-size:13px}
+#menu>.card.main::-webkit-scrollbar{width:6px}#menu>.card.main::-webkit-scrollbar-thumb{background:rgba(255,255,255,.14);border-radius:3px}
+#menu>.card.keys{position:fixed;top:clamp(10px,2.2vw,26px);left:calc(clamp(10px,2.2vw,26px) + 392px);margin:0;width:min(330px,28vw);
+ max-height:calc(100vh - 220px);overflow:auto;padding:14px 16px;background:rgba(7,11,13,.86);border-color:rgba(255,255,255,.07);border-radius:16px}
+@media(max-width:1120px){#menu>.card.keys{display:none!important}}
+#acBar .acStrip{-webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 46px),transparent 100%);mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 46px),transparent 100%)}
+#menu>.card.main{-webkit-mask-image:linear-gradient(180deg,#000 0,#000 calc(100% - 26px),transparent 100%);mask-image:linear-gradient(180deg,#000 0,#000 calc(100% - 26px),transparent 100%)}
+#menu .ctlbtn{font-size:12px;letter-spacing:.04em;padding:11px 10px;min-height:0;line-height:1.25}
+#menu .chks{gap:6px 10px}#menu .chk{font-size:12px}
 </style>
 </head>
 <body>
@@ -255,31 +310,6 @@ body.touch #pause .main{order:-1;width:min(300px,100%)}body.touch #pause .keys{w
     </div>
     <nav class="tabs" role="tablist" aria-label="Seções do menu"><button type="button" data-tab="play" class="on" role="tab">Jogar</button><button type="button" data-tab="world" role="tab">Mundo</button><button type="button" data-tab="opts" role="tab">Ajustes</button><button type="button" data-tab="rank" role="tab">Ranking</button></nav>
     <section class="tab on" data-tab="play">
-    <div class="lbl hgl">Hangar <span id="pmv" class="pm"></span><button type="button" class="hgbtn" id="hgOpen">VER NO HANGAR ⤢</button></div>
-    <div class="opts hang" data-k="ac">
-      <button data-v="f14"><b>F-14B Tomcat</b><span>Asa variável, Phoenix, porta-aviões</span></button>
-      <button data-v="f16"><b>F-16C Falcon</b><span>Fly-by-wire, 9 G, AMRAAM, 4 Maverick</span></button>
-      <button data-v="mig29"><b>MiG-29A Fulcrum</b><span>R-73, canhão 30 mm, ágil</span></button>
-      <button data-v="m2000"><b>Mirage 2000C</b><span>Delta, Magic II, Super 530D</span></button>
-      <button data-v="gripen"><b>JAS 39 Gripen</b><span>Leve e ágil, Meteor, IRIS-T</span></button>
-      <button data-v="rafale"><b>Rafale M</b><span>Naval, Meteor, Exocet, AASM</span></button>
-      <button data-v="f15e"><b>F-15E Strike Eagle</b><span>Mach 2,5, dois lugares, GBU-12</span></button>
-      <button data-v="su34"><b>Su-34 Fullback</b><span>Bombardeiro, Kh-59M, KAB-250</span></button>
-      <button data-v="su35"><b>Su-35S Flanker-E</b><span>Supermanobrável, R-37M</span></button>
-      <button data-v="su57"><b>Su-57 Felon</b><span>Furtivo, R-74M, R-37M</span></button>
-      <button data-v="f16e"><b>F-16F Block 60</b><span>Dois lugares, CFT, AMRAAM, 4 Maverick</span></button>
-      <button data-v="a10"><b>A-10C Warthog</b><span>GAU-8 de 30 mm, blindado, Maverick, SDB</span></button>
-      <button data-v="su25"><b>Su-25 Frogfoot</b><span>Apoio aéreo, Kh-25ML, FAB-500</span></button>
-      <button data-v="f117"><b>F-117A Nighthawk</b><span>Furtivo subsônico, 2 GBU-27</span></button>
-      <button data-v="su30"><b>Su-30MKK Flanker-G</b><span>Dois lugares, Kh-59M, R-77</span></button>
-      <button data-v="f22"><b>F-22A Raptor</b><span>Furtivo, supercruzeiro, 6 AIM-120D</span></button>
-      <button data-v="fa18e"><b>F/A-18E Super Hornet</b><span>Naval, pousa no porta-aviões, AGM-65E</span></button>
-      <button data-v="f4e"><b>F-4E Phantom II</b><span>Clássico Mach 2, Sparrow, Mk 84</span></button>
-      <button data-v="a29"><b>A-29 Super Tucano</b><span>Turboélice da FAB, MAA-1, metralhadoras .50</span></button>
-    </div>
-    <button class="btn alt" id="custOpen" type="button">＋ Avião por link (Sketchfab ou .glb)</button>
-    <button class="btn alt" id="sndOpen" type="button">🔊 Sons do avião selecionado</button>
-    <p class="sub soon" id="soonLine"></p>
     <div class="lbl">Campanha 1 · combate aéreo</div>
     <div class="opts mis" data-k="mission">
       <button data-v="c0"><b><i class="tag ar">AR</i>1 · Primeiro Contato</b><span>Decole da catapulta e pare os MiG-29 antes dos mísseis antinavio</span></button>
@@ -301,6 +331,11 @@ body.touch #pause .main{order:-1;width:min(300px,100%)}body.touch #pause .keys{w
       <button data-v="free"><b>Combate livre</b><span>Ondas infinitas de MiGs, Flankers e ases</span></button>
       <button data-v="fly"><b>Voo livre</b><span>Sem inimigos. J chama um alvo de treino</span></button>
       <button data-v="trap"><b>Treino de pouso</b><span>Final de 3 milhas: trem, gancho e cabo 3</span></button>
+    </div>
+    <div class="playExtra">
+    <button class="btn alt" id="custOpen" type="button">＋ Avião por link (Sketchfab ou .glb)</button>
+    <button class="btn alt" id="sndOpen" type="button">🔊 Sons do avião selecionado</button>
+    <p class="sub soon" id="soonLine"></p>
     </div>
     </section>
     <section class="tab" data-tab="world">
@@ -329,9 +364,39 @@ body.touch #pause .main{order:-1;width:min(300px,100%)}body.touch #pause .keys{w
     <section class="tab" data-tab="rank">
     <details class="rank" id="mrank"><summary>Ranking dos pilotos</summary><ol></ol><p class="note"></p></details>
     </section>
-    <div class="goBar"><p id="selLine"></p><div class="goRow"><button id="go" class="go">DECOLAR</button><button id="mpOpen" class="go mpgo" type="button">MULTIPLAYER<small>até 6 pilotos</small></button></div></div>
     <p class="best" id="loadst">Carregando modelos 3D...</p><p class="best">Recorde: <b id="bestv">0</b> pontos · toque, teclado ou gamepad · toque para ativar o som</p>
     <p class="best cred">Modelos: <a href="https://sketchfab.com/3d-models/f-14-tomcat-fighter-jet-free-497f77c311b5411d9b567d8707a81c33">F-14</a>, <a href="https://sketchfab.com/3d-models/f-16-fighting-falcon-fighter-jet-free-f0b00989e5634764848ef2c235c64db5">F-16</a>, <a href="https://sketchfab.com/3d-models/mig-29-fighter-jet-free-0a21787096244220b246ec8747e7b09c">MiG-29</a> e <a href="https://sketchfab.com/3d-models/dassault-mirage-2000-fighter-jet-free-aca93654c4684c5282e723c5b2999f67">Mirage 2000</a> por bohmerang (CC BY-NC-SA 4.0; asas do F-14 separadas, texturas recomprimidas e cockpits adaptados nesta versão) · MiG-29 e Su-27 por <a href="https://github.com/zuujis-cc0/free-game-assets">Zuujis</a> (CC0) · F-15E, Rafale, Su-57, Gripen, Su-35 e Su-34 por <a href="https://sketchfab.com/bohmerang">bohmerang</a> (CC BY-NC-SA 4.0) · F-117 e F-22 por <a href="https://sketchfab.com/andertan">andertan</a> (CC BY 4.0) · F-16F Block 60 por <a href="https://sketchfab.com/MirzaArrafiERV_45">MirzaArrafiERV_45</a> (CC BY 4.0) · A-10C por <a href="https://sketchfab.com/blarg1">blarg</a> (CC BY 4.0) · Su-30MKK por <a href="https://sketchfab.com/Jeyhun1985">Jeyhun1985</a> (CC BY 4.0) · Su-25 por <a href="https://sketchfab.com/Alexios_Apokaukos">Alexios_Apokaukos</a> (CC BY 4.0) · F/A-18E por <a href="https://sketchfab.com/Jeyhun1985">Jeyhun1985</a> (CC BY 4.0) · F-4E por <a href="https://sketchfab.com/Kenny3D89">Kenny3D89</a> (CC BY 4.0) · A-29 por <a href="https://sketchfab.com/ioai25312">KOG_THORNS</a> (CC BY 4.0) · J-11 por <a href="https://sketchfab.com/Rhine_Lab_Muelsyse">Rhine_Lab_Muelsyse</a> (CC BY 4.0). Modelos genéricos reorientados, simplificados e com trem de pouso desenhado no jogo quando vinham recolhidos. Sons: gravações de jerry.berumen, jarekgie e Fight2FlyPhoto (CC BY, via ROPlanes+), smidoid (CC BY 4.0), m_cel e qubodup (CC0), no Freesound. Projeto pessoal, sem fins comerciais.</p>
+  </div>
+  <div id="acBar">
+   <div class="acHead">
+    <div class="lbl hgl">Hangar <span id="pmv" class="pm"></span><button type="button" class="hgbtn" id="hgOpen">VER NO HANGAR ⤢</button></div>
+   </div>
+   <div class="acStrip">
+    <div class="opts hang" data-k="ac">
+      <button data-v="f14"><b>F-14B Tomcat</b><span>Asa variável, Phoenix, porta-aviões</span></button>
+      <button data-v="f16"><b>F-16C Falcon</b><span>Fly-by-wire, 9 G, AMRAAM, 4 Maverick</span></button>
+      <button data-v="mig29"><b>MiG-29A Fulcrum</b><span>R-73, canhão 30 mm, ágil</span></button>
+      <button data-v="m2000"><b>Mirage 2000C</b><span>Delta, Magic II, Super 530D</span></button>
+      <button data-v="gripen"><b>JAS 39 Gripen</b><span>Leve e ágil, Meteor, IRIS-T</span></button>
+      <button data-v="rafale"><b>Rafale M</b><span>Naval, Meteor, Exocet, AASM</span></button>
+      <button data-v="f15e"><b>F-15E Strike Eagle</b><span>Mach 2,5, dois lugares, GBU-12</span></button>
+      <button data-v="su34"><b>Su-34 Fullback</b><span>Bombardeiro, Kh-59M, KAB-250</span></button>
+      <button data-v="su35"><b>Su-35S Flanker-E</b><span>Supermanobrável, R-37M</span></button>
+      <button data-v="su57"><b>Su-57 Felon</b><span>Furtivo, R-74M, R-37M</span></button>
+      <button data-v="f16e"><b>F-16F Block 60</b><span>Dois lugares, CFT, AMRAAM, 4 Maverick</span></button>
+      <button data-v="a10"><b>A-10C Warthog</b><span>GAU-8 de 30 mm, blindado, Maverick, SDB</span></button>
+      <button data-v="su25"><b>Su-25 Frogfoot</b><span>Apoio aéreo, Kh-25ML, FAB-500</span></button>
+      <button data-v="f117"><b>F-117A Nighthawk</b><span>Furtivo subsônico, 2 GBU-27</span></button>
+      <button data-v="su30"><b>Su-30MKK Flanker-G</b><span>Dois lugares, Kh-59M, R-77</span></button>
+      <button data-v="f22"><b>F-22A Raptor</b><span>Furtivo, supercruzeiro, 6 AIM-120D</span></button>
+      <button data-v="fa18e"><b>F/A-18E Super Hornet</b><span>Naval, pousa no porta-aviões, AGM-65E</span></button>
+      <button data-v="f4e"><b>F-4E Phantom II</b><span>Clássico Mach 2, Sparrow, Mk 84</span></button>
+      <button data-v="a29"><b>A-29 Super Tucano</b><span>Turboélice da FAB, MAA-1, metralhadoras .50</span></button>
+    </div>
+   </div>
+   <div class="acGo">
+    <div class="goBar"><p id="selLine"></p><div class="goRow"><button id="go" class="go">DECOLAR</button><button id="mpOpen" class="go mpgo" type="button">MULTIPLAYER<small>até 6 pilotos</small></button></div></div>
+   </div>
   </div>
   <div class="card keys" id="keys1"></div>
   <div id="hgStats" class="hgpanel"></div>
@@ -2446,7 +2511,7 @@ function voxTick(warn,dt){if(G.mode!=='play'||P.state!=='fly'){VOX.og=VOX.pu=0;r
  const agl=P.pos.y-Math.max(terrainH(P.pos.x,P.pos.z),0),sink=-(P.vel?P.vel.y:0);
  if(agl<1500&&sink>45&&agl/sink<10&&P.gearPos<.5&&!VOX.pu){VOX.pu=3.5;say('PULL UP! PULL UP!','w','Pull up, pull up')}}
 function updCamera(dt){
- {const hw=G.mode==='menu'&&!$('#menu').classList.contains('hide')&&(HG.insp||!!document.querySelector('section.tab.on[data-tab=play]'));hgSet(hw);if(hw){hgCamera(dt);return}}
+ {const hw=G.mode==='menu'&&!$('#menu').classList.contains('hide');hgSet(hw);if(hw){hgCamera(dt);return}}
  if(G.mode==='menu'){menuA+=dt*.06;camera.fov=50;camera.updateProjectionMatrix();camera.position.set(Math.sin(menuA)*150-20,DECK+34+Math.sin(menuA*.7)*10,CAT_Z+Math.cos(menuA)*150);camera.lookAt(0,DECK+3,CAT_Z+4);return}
  camera.fov=lerp(camera.fov,view==='cock'?fovT:60,1-Math.exp(-dt*8));camera.updateProjectionMatrix();cockCam.fov=camera.fov;cockCam.updateProjectionMatrix();
  if(P.state==='dead'||G.mode==='over'){menuA+=dt*.15;const cx=P.pos.x+Math.sin(menuA)*180,cz=P.pos.z+Math.cos(menuA)*180;camera.position.set(cx,Math.max(P.pos.y+60,terrainH(cx,cz)+40,40),cz);camera.lookAt(P.pos.x,Math.max(P.pos.y,0),P.pos.z);return}
