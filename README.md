@@ -33,6 +33,16 @@ O que a Oficina **não** faz: montar avião por peças (o modelo vem pronto de f
 - **Terreno com textura procedural:** em vez de multiplicar a geometria (caro no celular), o relevo ganha ruído em três escalas no shader, e a faixa de areia do litoral agora é uma transição suave em vez de blocos.
 - **Bases escolhem o próprio sítio:** cada pista procura em volta o trecho mais plano e baixo que caiba nela inteira, com semente fixa (todo mundo da sala vê a base no mesmo lugar).
 
+## Tela inicial
+
+O layout segue a ideia do menu do SimplePlanes e dos seletores de loadout: **fundo escuro liso, pouca moldura, um acento só e a cena 3D ocupando a tela**.
+
+- O **avião é o herói**: o hangar fica ligado em todas as abas do menu, não só na de jogar.
+- A lista de caças saiu da coluna e virou uma **tira horizontal embaixo** — cabe mais avião, o nome não quebra em três linhas e o caça fica à mostra.
+- O cartão da esquerda ficou estreito (≈376 px), com abas em sublinhado em vez de caixa, rótulos em caixa alta pequena e rolagem com desvanecimento na borda.
+- **DECOLAR** e **MULTIPLAYER** ficam no canto da tira, sempre no mesmo lugar.
+- No **celular** o cartão ocupa no máximo 42% da altura: dá para ver o avião, a tira e os botões ao mesmo tempo.
+
 ## Ajustar modelo (a Oficina)
 
 **Menu → Ajustes → AJUSTAR MODELO.** Abre para o avião escolhido no hangar — importado **ou de fábrica**. Num avião de fábrica o ajuste fica só no seu aparelho, e "Voltar este avião ao original" desfaz tudo.

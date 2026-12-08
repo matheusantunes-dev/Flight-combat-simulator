@@ -72,5 +72,7 @@ jobs:
         run: node tests/bases.mjs
       - name: Oficina 2.0 (ajustar modelo: pontos 3D, cabides, trem, ficha)
         run: node tests/oficina.mjs
+      - name: Layout limpo da tela inicial (tira de aviões, cartão, celular)
+        run: node tests/layout.mjs
       - name: Oficina (editor de aviões: peças, ficha, verificador)
         run: node tests/oficina.mjs

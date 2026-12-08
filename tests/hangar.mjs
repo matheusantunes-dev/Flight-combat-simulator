@@ -31,7 +31,8 @@ await p.click('#hgNext'); await p.waitForTimeout(2500); s = await st(); ok.proxi
 const y0 = await p.evaluate(() => __tomcat.HG.yaw); await p.mouse.move(700, 400); await p.mouse.down(); await p.mouse.move(500, 380, { steps: 5 }); await p.mouse.up();
 ok.girarArrastando = (await p.evaluate(() => __tomcat.HG.yaw)) !== y0;
 await p.click('#hgBack'); await p.click('.tabs button[data-tab=world]'); await p.waitForTimeout(300);
-ok.foraDaAbaJogarVoltaOPortaAvioes = !(await p.evaluate(() => __tomcat.HG.on));
+// layout novo: o avião é o herói da tela, então o hangar fica ligado em qualquer aba do menu
+ok.hangarFicaEmTodasAsAbas = await p.evaluate(() => __tomcat.HG.on && !!document.querySelector('#acBar .opts.hang button.on'));
 await p.click('.tabs button[data-tab=play]'); await p.click('#go'); await p.waitForTimeout(800);
 ok.emJogoDesliga = await p.evaluate(() => !__tomcat.HG.on && __tomcat.G.mode === 'play');
 ok.semErros = errs.length === 0;
