@@ -171,6 +171,7 @@ body.onfoot #tFire,body.onfoot #tLock,body.onfoot #tWpn,body.onfoot #tCm,body.on
 #cust.ofi{background:transparent;pointer-events:none;justify-content:flex-end;align-items:flex-start}
 #cust.ofi .card{pointer-events:auto;max-width:430px;margin:8px;background:rgba(5,9,11,.93);max-height:94vh}
 #cust.ofi #custImp,#cust.ofi #custList,#cust.ofi h3:not(.ofk){display:none}
+#cust.ofi #custMsg{display:block;margin:0 0 8px;color:#bcd7e6;min-height:1em}
 .ofipt{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:5px 0}
 .ofilist{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
 .ofilist button{font:600 11px Inter,system-ui,sans-serif;padding:4px 7px;border-radius:8px;border:1px solid #2a3742;background:#121a21;color:#c7d3dc}
@@ -464,7 +465,8 @@ body.hginsp #acBar{display:none}
   <div class="mprow"><label class="sub">Nome <input id="custName" class="pname" maxlength="32" placeholder="Ex.: F-35C Lightning II"></label></div>
   <div class="mprow"><label class="sub"><input type="checkbox" id="custGear"> o modelo veio sem trem de pouso (desenhar um)</label></div>
   <div class="mprow"><button class="btn" id="custGo" type="button">Baixar e colocar no hangar</button></div>
-  <p class="sub" id="custMsg"></p></div>
+  </div>
+  <p class="sub" id="custMsg"></p>
   <div id="custEdit" class="hide"><h3>Oficina: <span id="ofName"></span></h3>
    <div class="oftabs"><button class="on" data-of="mod" type="button">Modelo</button><button data-of="pec" type="button">Peças</button><button data-of="voo" type="button">Voo</button><button data-of="arm" type="button">Armas</button><button data-of="pt" type="button">Pontos 3D</button><button data-of="chk" type="button">Verificador <span id="ofBadge"></span></button></div>
    <div id="ofMod">
@@ -2773,9 +2775,16 @@ const ofPropScore=propScore;
   const L=(r&&r.nodeList)||[];
   {const f=document.createElement('div');f.className='ofipt';
    const bt=document.createElement('button');bt.className='btn alt';bt.type='button';bt.textContent='🔎 Achar a hélice no modelo';bt.disabled=!L.length;
-   bt.onclick=()=>{const b2=ofPropScore(L);
-    if(!b2)return msg('Esta ficha é antiga e não tem as medidas das peças. Vá em Modelo e clique "Aplicar tamanho" uma vez — aí eu consigo medir.');
-    ofSetTag(r,b2.n.i,'prop');
+   bt.onclick=async()=>{let L2=L;
+    if(!L2.length||!L2[0].c){// ficha antiga: relê o modelo guardado e mede as peças agora
+     msg('Medindo as peças do modelo…');try{await rebuild(()=>{})}catch(e){}
+     const r3=CUST.recs[CUST.cur];L2=(r3&&r3.nodeList)||[];
+     if(!L2.length||!L2[0].c)return msg('⚠️ Não consegui ler o modelo guardado deste avião para medir as peças.')}
+    const b2=ofPropScore(L2);
+    if(!b2)return msg('⚠️ Não consegui medir as peças deste avião.');
+    const jaEra=(CUST.recs[CUST.cur].nodes||{}).prop||[];
+    if(jaEra.indexOf(b2.n.i)>=0)return msg('A hélice já está marcada: "'+b2.n.n+'". Se ela não gira, confira na aba Voo se "motor a hélice" está ligado.');
+    await ofSetTag(r,b2.n.i,'prop');ofTab('pec');
     msg('Marquei "'+b2.n.n+'" como hélice: é a peça mais à frente ('+b2.n.c[0].toFixed(2)+' m), fina no eixo do nariz ('+b2.n.s[0].toFixed(2)+' m) e com cara de disco ('+b2.n.s[1].toFixed(1)+'×'+b2.n.s[2].toFixed(1)+' m). Se errou, marque na mão aqui embaixo.')};
    f.appendChild(bt);const sp=document.createElement('span');sp.className='sub';sp.textContent='mede as peças e marca a da frente, fina e redonda';f.appendChild(sp);box.appendChild(f)}
   if(!L.length){const e2=document.createElement('p');e2.className='sub';e2.textContent='Este avião ainda não teve as peças lidas: isso só existe em avião importado por link (abra-o uma vez no hangar).';box.appendChild(e2);return}

@@ -153,6 +153,15 @@ const au = await p.evaluate(() => { const t = __tomcat;
 ok.heliceAchadaAoCarregar = au.achou === 'Object_4' && au.auto && au.grupo;
 ok.jatoNaoGanhaHelice = au.jato;
 
+// 13) as mensagens da Oficina precisam APARECER (ficavam dentro do bloco de importar, que é escondido)
+const ms = await p.evaluate(() => { const t = __tomcat; t.CUST.open('f16');
+  const m = document.getElementById('custMsg'), imp = document.getElementById('custImp');
+  const vis = getComputedStyle(m).display !== 'none' && !imp.contains(m);
+  const b2 = [...document.querySelectorAll('#ofPec button')].find((x) => /hélice/i.test(x.textContent));
+  return { vis, temBotao: !!b2, desativado: b2 && b2.disabled, explica: /não teve as peças lidas/i.test(document.getElementById('ofNodes').textContent) }; });
+ok.mensagemDaOficinaAparece = ms.vis;
+ok.botaoExplicaQuandoNaoDa = ms.temBotao && ms.desativado && ms.explica;
+
 ok.semErros = errs.length === 0;
-console.log(JSON.stringify(ok), JSON.stringify({ ab, mk, hp, nd, gr, fm, rs, jd, mp, pr, hel, au }).slice(0, 700), errs.slice(0, 3)); await b.close();
+console.log(JSON.stringify(ok), JSON.stringify({ ab, mk, hp, nd, gr, fm, rs, jd, mp, pr, hel, au, ms }).slice(0, 700), errs.slice(0, 3)); await b.close();
 if (Object.values(ok).every(Boolean)) console.log('OK: Oficina 2.0 passou'); else { console.log('FALHOU'); process.exit(1); }
