@@ -111,6 +111,48 @@ ok.fichaDeOutroEhFiltrada = mp.chaves.join(',') === 'gLim,ports' ;
 ok.aviaoDerivado = mp.derivado === 12 && /models\/f16/.test(mp.arquivoIntacto || '');
 ok.naoMexeNoSeuAviao = mp.baseIntacta && mp.foraDoHangar;
 
+// 10) achar a hélice por geometria (modelo exportado como "Object_7" não diz nada pelo nome)
+const pr = await p.evaluate(() => { const t = __tomcat;
+  const L = [
+    { i: 0, n: 'Object_2', t: 669, c: [0, 1.0, 0], s: [9.0, 1.5, 1.3] },      // fuselagem
+    { i: 1, n: 'Object_3', t: 11, c: [2.5, 2.2, 0], s: [.05, .5, .6] },        // vidrinho na frente
+    { i: 2, n: 'Object_4', t: 269, c: [4.5, 1.2, 0], s: [.25, 3.1, 3.0] },     // HÉLICE
+    { i: 3, n: 'Object_5', t: 2678, c: [-.2, .6, 0], s: [2.5, .4, 11] },       // asas
+    { i: 4, n: 'Object_9', t: 4951, c: [-4, 1.5, 0], s: [1.5, 1.8, 3] },       // cauda
+    { i: 5, n: 'Object_7', t: 3272, c: [1.2, 2.0, 0], s: [1.5, .6, .9] }];     // canopy
+  const b2 = t.CUST.findProp(L);
+  return { achou: b2 && b2.n.n, antiga: t.CUST.findProp([{ i: 0, n: 'x', t: 3 }]) }; });
+ok.achaAHelice = pr.achou === 'Object_4';
+ok.fichaAntigaAvisa = pr.antiga === null;
+ok.botaoDeAcharHelice = await p.evaluate(() => { __tomcat.CUST.open('f16');
+  const b2 = document.querySelector('#ofPec .btn.alt'); return !!b2 && /hélice/i.test(b2.textContent); });
+
+// 11) a hélice gira em TODO avião a hélice (de fábrica ou importado)
+const hel = await p.evaluate(async () => { const t = __tomcat, out = {};
+  const ids = t.playable().filter((i) => t.ACFT[i].prop);
+  for (const id of ids) { t.HG.on = true; t.hgShow(id);
+    for (let i = 0; i < 150 && !(t.HG.models[id] && t.HG.cur === t.HG.models[id]); i++) await new Promise((r) => setTimeout(r, 100));
+    const h = t.HG.cur && t.HG.cur.userData.hd, pr = h && h.g.userData.prop;
+    if (!pr) { out[id] = 'sem hélice marcada'; continue; }
+    const a0 = pr.piv.rotation.x; t.propStep(.1); t.propStep(.1);
+    out[id] = pr.piv.rotation.x > a0 ? 'gira' : 'parada'; }
+  return { ids, out }; });
+ok.todoAviaoDeHeliceGira = hel.ids.length > 0 && hel.ids.every((id) => hel.out[id] === 'gira');
+
+// 12) modelo importado com peças sem nome: a hélice é achada e separada sozinha ao carregar
+const au = await p.evaluate(() => { const t = __tomcat;
+  const sc = new THREE.Group(), mk = (w, h, d, x, y, z, n) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial()); m.position.set(x, y, z); m.name = n; sc.add(m); return m; };
+  mk(9, 1.4, 1.3, 0, 1.5, 0, 'Object_2'); mk(2.5, .3, 11, -.2, 1.2, 0, 'Object_5');
+  mk(1.5, 1.8, 3, -4, 2, 0, 'Object_9'); mk(.25, 3.1, 3, 4.5, 1.6, 0, 'Object_4');
+  const comHelice = t.custNormalize(sc.clone(), { ax: 'x', nose: 1, prop: true });
+  const sc2 = sc.clone(), semHelice = t.custNormalize(sc2, { ax: 'x', nose: 1, prop: false });
+  const achou = comHelice.list.find((e) => e.g === 'prop');
+  return { achou: achou && achou.n, auto: !!(achou && achou.auto), grupo: comHelice.root.children.some((c) => c.name === 'cx-prop'),
+    jato: semHelice.list.every((e) => e.g !== 'prop') }; });
+ok.heliceAchadaAoCarregar = au.achou === 'Object_4' && au.auto && au.grupo;
+ok.jatoNaoGanhaHelice = au.jato;
+
 ok.semErros = errs.length === 0;
-console.log(JSON.stringify(ok), JSON.stringify({ ab, mk, hp, nd, gr, fm, rs, jd, mp }).slice(0, 700), errs.slice(0, 3)); await b.close();
+console.log(JSON.stringify(ok), JSON.stringify({ ab, mk, hp, nd, gr, fm, rs, jd, mp, pr, hel, au }).slice(0, 700), errs.slice(0, 3)); await b.close();
 if (Object.values(ok).every(Boolean)) console.log('OK: Oficina 2.0 passou'); else { console.log('FALHOU'); process.exit(1); }

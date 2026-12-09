@@ -54,7 +54,7 @@ ok.comandosNaoSobrepoem = await p.evaluate(() => { const a = document.querySelec
 // 4) escolher avião pela tira continua funcionando, e decolar também
 await p.click('#fh'); // hangar liberado, para poder escolher qualquer caça
 await p.click('.tabs button[data-tab=play]'); await p.waitForTimeout(300);
-await p.click('[data-k=ac] button[data-v=f16]'); await p.waitForTimeout(2000);
+await p.click('[data-k=ac] button[data-v=f16]'); await p.waitForTimeout(250); // o destaque é imediato, não espera o modelo 3D
 const selDbg = await p.evaluate(() => ({ ac: __tomcat.S.ac, cls: document.querySelector('[data-k=ac] button[data-v=f16]').className, fh: !!__tomcat.S.fh }));
 ok.escolheNaTira = selDbg.ac === 'f16' && /\bon\b/.test(selDbg.cls);
 await p.click('#go'); await p.waitForTimeout(1200);
